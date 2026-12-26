@@ -2,7 +2,6 @@
 from collections import defaultdict
 from pathlib import Path
 import csv
-import hashlib
 import json
 import math
 
@@ -120,10 +119,11 @@ def main():
         assert int(next(x for x in table if x["group"] == "A")["bytes"]) == 570581
         for r in table:
             close(int(r["bytes"]) * 8 / (664 * 65536), r["bpp"])
-    assert (RESULTS / "block664/filtered.json").is_file()
-    for p in sorted(RESULTS.glob("*/filtered.json")):
-        if (p.parent / "details.csv").exists():
-            verify(p.parent)
+    for name in ("block664", "budget664", "phase664"):
+        folder = RESULTS / name
+        if name == "phase664" and not folder.exists():
+            continue
+        verify(folder)
     print("OK. Checked split, counts, byte totals, reconstruction errors and detector totals.")
     print("Raw files and models are not loaded. Stored hashes are not a substitute for decoding.")
 if __name__ == "__main__":
