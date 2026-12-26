@@ -1,0 +1,5 @@
+*.csv text eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+# Preserve the upstream DNANet bytes checked by src/dna_detect.py, including CRLF.
+experiments/code-editing/lib/dnanet/model_DNANet.py -text !eol -whitespace

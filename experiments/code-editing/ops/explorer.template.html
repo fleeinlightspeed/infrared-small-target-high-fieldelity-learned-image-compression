@@ -1,0 +1,119 @@
+<!doctype html><html lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>逐图查看目标重建 · FTIC / NUDT-SIRST</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f4f4;color:#12313f;font:15px/1.58 system-ui,'Noto Sans CJK SC',sans-serif;font-variant-numeric:tabular-nums}main{max-width:1210px;margin:auto;padding:32px 26px 60px}
+header{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:end;margin-bottom:24px}.eyebrow{font-size:12px;letter-spacing:2px;color:#14695f;font-weight:650}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,4vw,36px);line-height:1.3;margin-block:8px}h2{font-size:21px;line-height:1.36;margin-bottom:6px}h3{font-size:15px;font-weight:600}small,.note{color:#526975;font-size:13px}.lead{max-width:800px;color:#526975}.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}label{display:flex;gap:6px;align-items:center;cursor:pointer;font-size:14px}
+section{border:1px solid #dde5e6;border-radius:14px;padding:24px;background:white;margin-top:18px;min-width:0}.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}.switch{display:flex;gap:0;background:#e6edee;padding:4px;border-radius:10px}.switch button{border:none;background:none;color:#305363;border-radius:7px}button,select{cursor:pointer;border:1px solid #bfced1;color:#143c4c;background:#fff;border-radius:8px;padding:7px 12px;font:inherit;min-height:36px}button:hover,select:hover{background:#eaf5f4}button.on,.switch button.on{background:#095d5a;color:#fff}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #e99843;outline-offset:2px}input{accent-color:#0c716b}
+.tablewrap{margin:14px 0 10px;overflow:auto}table{width:100%;border-spacing:0;white-space:nowrap;font-size:14px;text-align:right}th,td{padding:11px 12px;border-bottom:1px solid #e3e9ea}th{font-size:12px;color:#4c6470;background:#f0f5f5;font-weight:600}th:first-child,td:first-child{text-align:left}td button{padding:0;border:none;background:none;min-height:24px;font-weight:600;color:#115866}td button:hover{text-decoration:underline}tr.active td{background:#e1f3ef}.win{color:#006b4e}.lose{color:#a74a21}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,1fr));gap:12px;margin-top:16px}figure{margin:0;min-width:0}figure canvas{width:100%;display:block;image-rendering:pixelated;background:#121e25;border-radius:5px}figcaption{font-size:13px;padding-top:6px}figure b{font-size:14px;display:block}figure span{display:block;color:#526975}.divider{border-top:1px solid #e0e9ec;padding-top:16px;margin-top:14px}.helper{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px}.helper div{flex:1;min-width:220px}.helper p{font-size:13px;color:#526975}svg{width:100%;display:block;margin-top:6px;overflow:visible}svg text{font:13px system-ui,sans-serif;fill:#4e6269}svg circle{cursor:pointer;stroke:#fff;stroke-width:1.2;opacity:.86}svg circle.pick{stroke:#112f3d;stroke-width:3;opacity:1}.stats{font-size:13px;font-weight:600;color:#075b54;background:#e9f5f2;padding:8px 12px;border-radius:7px}.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:#526975}.legend span:before{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;content:'';background:var(--c)}.chartinfo{margin:10px 0;font-size:14px;color:#234856;background:#f3f7f7;padding:9px 14px;border-radius:8px}
+@media(max-width:700px){main{padding:20px 12px 34px}section{padding:16px 12px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.chart{overflow:auto}svg{min-width:670px}th,td{padding:9px}}
+</style>
+<main>
+<header><div><div class="eyebrow">FTIC　/　NUDT-SIRST　/　逐图解码</div><h1>同一张图，小目标保留了多少</h1><p class="lead" id="lead"></p></div><div class="switch" role="group" aria-label="比较方式"><button id="raw" class="on" aria-pressed="true">末步输出</button><button id="cap" aria-pressed="false">限长后选择</button></div></header>
+<section><div class="row"><h2>同一批测试图的实测结果</h2><span id="dim" class="stats"></span></div><p class="note" id="rule"></p>
+<div class="tablewrap"><table><thead><tr><th>选择方法</th><th>实际 bpp</th><th>字节变化</th><th>目标 dB</th><th id="cihead">相对 L 的 95% 区间</th><th>背景 dB</th><th>DISTS ↓</th><th id="samehead">沿用 L</th></tr></thead><tbody id="summary"></tbody></table></div>
+<p class="note">目标 PSNR 按全部标注像素的平方误差汇总。区间来自按图配对重采样 5,000 次。DISTS 衡量整图感知差异。原始文件计入所有帧头与步长字段。</p></section>
+<section><div class="row"><div><h2>改善目标质量时，文件变大了吗</h2><p class="note">每个点是一张图。横轴为相对参照的字节变化，纵轴为该图目标 PSNR 的变化。点击点查看下方的解码值。</p></div><div class="controls"><select id="method" aria-label="绘制方法"></select><select id="ref" aria-label="图中参照方法"><option value="L">对比 L</option><option value="Zlocal_raw">对比 Z</option></select></div></div>
+<div class="chart"><svg id="scatter" role="img" aria-label="逐图字节差与目标 PSNR 差" viewBox="0 0 940 279"></svg></div>
+<div class="legend"><span style="--c:#137b72">目标改善且未增大</span><span style="--c:#cb7d28">目标改善且增大</span><span style="--c:#a74b55">目标下降</span><span style="--c:#718492">无变化</span></div><p id="read" class="chartinfo"></p></section>
+<section><div class="row"><h2>按原始标注逐个查看目标</h2><div class="controls"><button id="prev" aria-label="上一张">←</button><select id="image" aria-label="选择图像"></select><button id="next" aria-label="下一张">→</button><select id="object" aria-label="选择目标"></select></div></div>
+<div class="controls divider"><select id="display" aria-label="显示方式"><option value="native">原始亮度</option><option value="stretch">统一局部对比度</option><option value="error">绝对误差 × 12</option></select><label><input type="checkbox" id="gt">GT 轮廓</label><label><input type="checkbox" id="pred">预测核心</label><label><input type="checkbox" id="box">编码器框</label></div>
+<div class="controls" style="margin:8px 0 14px" id="shortcuts"><button id="tiny">下一个小目标</button><button id="lost">下一个原图漏检目标</button><button id="lower">下一个质量下降目标</button><span id="objectStats" class="note" aria-live="polite"></span></div>
+<div id="tiles" class="grid"></div><p id="info" class="note" style="margin-top:13px"></p>
+<div class="helper divider"><div><h3>如何读图</h3><p>每块为 32 × 32 个像素。青色为真值，橙色为预测，白色为框。局部对比度使用同一原图亮度范围。误差视图越亮表示误差越大。视图切换不改变计分。</p></div><div><h3>如何选包</h3><p>编码器只看原图和 MSHNet 预测。限长模式还约束整图平方误差增幅不超过 1%，再按预测区加权误差选择，允许沿用原文件。真值只用于事后评测。</p></div></div>
+</section></main>
+<script type="application/json" id="data">__PAYLOAD__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),db=JSON.parse($('data').textContent),names=Object.keys(db.pictures),base=db.labels[0],fmt=(x,n=2)=>Number(x).toFixed(n),sign=(x,n=2)=>(x>0?'+':'')+fmt(x,n),diff=(x)=>x>1e-6?'win':x< -1e-6?'lose':'';
+for(const pic of Object.values(db.pictures))for(const r of Object.values(pic.options))if(r.ref)r.pixel=pic.options[r.ref].pixel;
+const allTargets=names.flatMap((n,i)=>db.pictures[n].cuts.map((cut,j)=>({i,j,cut})));
+const jointMode=k=>!!db.fast||k==='Zlocal_raw'||k.startsWith('T'),ref=()=>$('ref').value;
+let mode='raw',curr=0,ob=0,selected=db.fast?db.initial:db.labels.includes('Zlocal_raw')?'Zlocal_raw':db.labels[1];
+const title=k=>k==='A'?'A 原版':db.rows.find(x=>x.label===k).title.replace(' · 限长',''),valid=()=>db.rows.filter(r=>r.label===base||jointMode(r.label)||r.label.endsWith('_'+mode)),setOpts=(id,list)=>$(id).replaceChildren(...list.map(([key,l])=>new Option(l,key)));
+function refresh(){
+ const list=valid(),rows=db.compareA?[db.compareA,...list.map(r=>r.relative||r)]:list,active=rows.slice(1).map(x=>x.label),anchor=rows[0].label;
+ if(!active.includes(selected))selected=active[0];
+ $('rule').textContent=mode==='raw'?'论文方法取第 100 步输出，码率可以变化。整数搜索始终使用交付文件。汇总表以 L 为参照。':'每图均不超过原 L 的文件长度。沿用 L 的图仍参与统计。整数搜索的输出保持不变。';
+ if(db.compareA){
+  $('rule').textContent=(mode==='raw'?'论文方法取表中指定步数的末步，未标步数时为 100 步。一次修正直接交付。':'先在各自起点下限长选优，L 路线的文件仍可能比 A 长。')+' 整数搜索保持同一输出。表内增益均相对原版 A。';
+  $('cihead').textContent='相对 A 增益 [95% 区间]';$('samehead').textContent='与 A 相同';
+ }
+ if(db.fast){
+  $('rule').textContent='表格以原版 A 为基准。单点和三点都只在预测连通域内取样，所有坐标和修正值都计入文件大小。';
+  $('cihead').textContent='相对 A 增益 [95% 区间]';$('samehead').textContent='与 A 同文件';
+ }
+ $('summary').innerHTML=rows.map(r=>'<tr class="'+(selected===r.label?'active':'')+'"><td>'+(r.label===anchor?title(anchor):'<button type="button" data-k="'+r.label+'">'+title(r.label)+'</button>')+'</td><td>'+fmt(r.bpp,5)+'</td><td>'+sign(r.rate_pct)+'%</td><td>'+fmt(r.target,3)+'</td><td class="'+diff(r.target_gain)+'">'+(r.label===anchor||r.target_lo===null?'—':sign(r.target_gain,3)+' ['+sign(r.target_lo,2)+', '+sign(r.target_hi,2)+']')+'</td><td>'+fmt(r.bg,3)+'</td><td>'+(db.fast?fmt(r.instance,3):Number.isFinite(r.dists)?fmt(r.dists,5):'—')+'</td><td>'+(r.label===anchor?'—':r.base_stream+' / '+r.n)+'</td></tr>').join('');
+ $('summary').querySelectorAll('button').forEach(b=>b.onclick=()=>{selected=b.dataset.k;refresh()});
+ setOpts('method',active.map(i=>[i,title(i)]));$('method').value=selected;
+ for(let key of ['raw','cap']){$(key).classList.toggle('on',key===mode);$(key).setAttribute('aria-pressed',key===mode)}
+ draw();patch();
+}
+function point(i){const sample=db.pictures[names[i]].options,a=sample[ref()],b=sample[selected];return [b.packet-a.packet,b.target-a.target]}
+function info(i){const [x,y]=point(i);$('read').textContent=names[i]+'　'+title(selected)+' 相对 '+title(ref())+' 变化　'+sign(x,0)+' 字节　'+sign(y,3)+' dB'}
+function draw(){
+ const pts=names.map((_,i)=>point(i)),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),minX=Math.min(0,...xs)-1,maxX=Math.max(0,...xs)+1,minY=Math.floor(Math.min(-.1,...ys)-.25),maxY=Math.ceil(Math.max(.1,...ys)+.25),X=x=>72+838*(x-minX)/(maxX-minX),Y=y=>238-(y-minY)*212/(maxY-minY);
+ let g='<text x="9" y="14">Δ dB</text>';
+ for(let i=0;i<=4;i++){const v=minY+(maxY-minY)*i/4;g+='<path stroke="#dfebea" d="M72 '+Y(v)+'H910"/><text x="60" text-anchor="end" y="'+(Y(v)+5)+'">'+fmt(v,1)+'</text>'}
+ const step=Math.max(1,Math.ceil((maxX-minX)/8));for(let i=Math.ceil(minX/step)*step;i<=maxX;i+=step)g+='<text text-anchor="middle" x="'+X(i)+'" y="260">'+i+'</text>';
+ g+='<text x="910" text-anchor="end" y="278">Δ 字节</text><path d="M72 '+Y(0)+'H910 M'+X(0)+' 26V238" stroke="#73919a" stroke-dasharray="5 3"/>';
+ for(let i of pts.map((p,i)=>i).filter(i=>i!==curr).concat([curr])){let [x,y]=pts[i],color=Math.abs(y)<1e-6?'#718492':y<0?'#a74b55':x>0?'#cb7d28':'#137b72';
+ g+='<circle class="'+(i===curr?'pick':'')+'" data-i="'+i+'" cx="'+X(x)+'" cy="'+Y(y)+'" r="'+(i===curr?7:5)+'" fill="'+color+'"><title>'+names[i]+'　'+sign(x,0)+' B　'+sign(y,3)+' dB</title></circle>'}
+ $('scatter').innerHTML=g;$('scatter').querySelectorAll('circle').forEach(c=>{c.onmouseenter=()=>info(+c.dataset.i);c.onmouseleave=()=>info(curr);c.onclick=()=>jump(+c.dataset.i)});info(curr)
+}
+const bytes=s=>Uint8Array.from(atob(s),a=>a.charCodeAt(0));
+function patch(){
+ const p=db.pictures[names[curr]],cut=p.cuts[ob],u=bytes(cut.ref),lo=Math.min(...u),hi=Math.max(lo+1,Math.max(...u)),opts=p.options;
+ let masks=[['box',bytes(cut.box),'#f9fafb'],['pred',bytes(cut.pred),'#ffad35'],['gt',bytes(cut.mask),'#16f1e9']];
+ $('tiles').replaceChildren();
+ for(let key of ['source',...(db.anchor?['A']:[]),...valid().map(r=>r.label)]){
+  let fig=document.createElement('figure'),cn=document.createElement('canvas'),caption=document.createElement('figcaption'),q=opts[key],raw=key==='source',pixels=raw?u:new Float32Array(bytes(q.pixel[ob]).buffer);
+  cn.width=cn.height=320;cn.setAttribute('aria-label',raw?'原始图像':title(key));let ctx=cn.getContext('2d');
+  for(let i=0;i<1024;i++){const x=(i%32)*10,y=Math.floor(i/32)*10,show=$('display').value,v=show==='error'&&!raw?12*Math.abs(pixels[i]-u[i]):show==='stretch'?255*(pixels[i]-lo)/(hi-lo):pixels[i],g=Math.max(0,Math.min(255,Math.round(v)));
+   ctx.fillStyle='rgb('+g+','+g+','+g+')';ctx.fillRect(x,y,10,10)}
+  for(let [id,mask,color]of masks)if($(id).checked){ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<1024;i++)if(mask[i]){let x=(i%32)*10,y=Math.floor(i/32)*10;
+   if(!mask[i-32]){ctx.moveTo(x,y);ctx.lineTo(x+10,y)}if(!mask[i+32]){ctx.moveTo(x,y+10);ctx.lineTo(x+10,y+10)}
+   if(i%32===0||!mask[i-1]){ctx.moveTo(x,y);ctx.lineTo(x,y+10)}if(i%32===31||!mask[i+1]){ctx.moveTo(x+10,y);ctx.lineTo(x+10,y+10)}}ctx.stroke()}
+  if(db.fast&&!raw&&q.mark&&$('correction').checked){
+   for(const i of q.mark[ob]){ctx.beginPath();ctx.arc((i%32)*10+5,Math.floor(i/32)*10+5,3,0,Math.PI*2);ctx.fillStyle='#ff548e';ctx.fill();ctx.strokeStyle='#280e28';ctx.lineWidth=1;ctx.stroke()}
+  }
+  const individual=!raw&&q.obj?'<span>此目标 '+(q.obj[ob]===null?'∞':fmt(q.obj[ob],2))+' dB</span>':'';
+  caption.innerHTML=raw?'<b>原图</b><span>参考亮度</span>':'<b>'+title(key)+'</b>'+individual+'<span>本图目标 '+fmt(q.target,2)+' dB</span><span>'+q.packet+' 字节 · '+(key==='A'?'原版参照':db.fast?q.caption:key===base?'原始文件':q.sha===opts[base].sha?'沿用 L':key==='TMix_raw'?'按预测择优':jointMode(key)?'最多 '+q.step+' 轮':'第 '+q.step+' 步')+'</span>';
+  fig.append(cn,caption);$('tiles').append(fig)
+ }
+ $('info').textContent='图块左上角 ('+cut.left+', '+cut.top+')，原图亮度范围 '+lo+'–'+Math.max(...u)+'。此目标按所选连通域计算，本图目标按全图所有真值目标像素计算。亮度显示取整，指标使用浮点值。';
+ $('shortcuts').hidden=!opts[base].obj;
+ if(opts[base].obj){
+  const diff=opts[selected].obj[ob]-opts[ref()].obj[ob];
+  $('objectStats').textContent=cut.area+' 像素 · 原图'+(cut.hit?'命中':'漏检')+' · '+title(selected)+' 相对 '+title(ref())+' '+sign(diff,3)+' dB';
+  const filters={tiny:t=>t.cut.area<=16,lost:t=>!t.cut.hit,lower:t=>{const a=db.pictures[names[t.i]].options;return a[selected].obj[t.j]<a[ref()].obj[t.j]-1e-6}};
+  for(const [id,pred]of Object.entries(filters)){
+   const v=allTargets.filter(pred);$(id).disabled=!v.length;
+   $(id).title=(id==='lower'?title(selected)+' · ':'')+v.length+' 个符合条件的目标';
+   $(id).onclick=()=>{const k=v.find(t=>t.i>curr||(t.i===curr&&t.j>ob))||v[0];if(k)jump(k.i,k.j)};
+  }
+ }
+}
+function jump(k,j=0){curr=(k+names.length)%names.length;ob=j;$('image').value=curr;setOpts('object',db.pictures[names[curr]].cuts.map((c,i)=>[i,'目标 '+c.id]));$('object').value=ob;draw();patch()}
+$('raw').onclick=$('cap').onclick=e=>{mode=e.currentTarget.id;if(!jointMode(selected)&&selected!==base)selected=selected.replace(/_(raw|cap)$/,'_'+mode);refresh()};
+$('prev').onclick=()=>jump(curr-1);$('next').onclick=()=>jump(curr+1);$('image').onchange=e=>jump(+e.target.value);
+$('object').onchange=e=>{ob=+e.target.value;patch()};$('method').onchange=e=>{selected=e.target.value;refresh()};
+$('ref').onchange=()=>{draw();patch()};
+for(let id of ['display','gt','pred','box'])$(id).onchange=patch;
+const f=db.rows[0];$('lead').textContent='在同一份 L 权重上比较 Gao 的量化步长优化、Li 的语义损失细化和项目整数搜索。上表均相对 L，下方散点和目标差值可以切换到 Z。';
+$('dim').textContent=names.length+' 张图　'+f.objects+' 个目标　'+f.target_px.toLocaleString('zh-CN')+' 个目标像素';
+if(db.anchor){
+ $('ref').append(new Option('对比 A 原版','A'));
+ $('ref').value='A';
+ $('lead').textContent='以原版 A 为基准。'+(db.direct.length?'带 A 的行直接在原版权重上运行，带 L 的行使用四尺度编码器调制。':'各项搜索从 L 的整数出发。')+' 下方可以切换逐图对照。';
+}
+if(db.labels.includes('TLongZ_raw'))$('ref').append(new Option('对比单点 32 轮','TLongZ_raw'));
+if(db.labels.includes('TPair32_raw'))$('ref').append(new Option('对比双点 32 轮','TPair32_raw'));
+if(db.fast){
+ document.querySelector('.switch').hidden=true;document.querySelector('.switch').style.display='none';
+ $('lead').textContent='原版 A 的固定解码、轻量卷积和稀疏残差。编码器不试压，不用真值，不逐图选包。';
+ $('correction').onchange=patch;
+ setOpts('ref',db.labels.map(i=>[i,'对比 '+title(i)]));$('ref').value='A'
+}
+setOpts('image',names.map((n,i)=>[i,(i+1)+' / '+names.length+'　'+n]));jump(0);refresh()
+</script></html>

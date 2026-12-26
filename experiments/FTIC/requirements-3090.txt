@@ -1,0 +1,12 @@
+# Python 3.10. Install the CUDA 12.4 builds of torch and torchvision from the PyTorch cu124 index.
+torch==2.5.1+cu124
+torchvision==0.20.1+cu124
+compressai==1.2.8
+timm==0.9.16
+range-coder==1.1
+scipy==1.13.1
+Pillow==12.3.0
+einops==0.8.1
+numpy==1.26.4
+pytorch-msssim==1.0.0
+torch-geometric==2.8.1

@@ -1,0 +1,12 @@
+{
+ "seed": 20261226,
+ "train": 663,
+ "parameters": 36460,
+ "rate": 0.001,
+ "epochs": 100,
+ "crop": 64,
+ "margin": 8,
+ "patches": 16,
+ "core": 32,
+ "core_crop": 0.75
+}

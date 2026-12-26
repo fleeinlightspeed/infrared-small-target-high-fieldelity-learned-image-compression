@@ -1,0 +1,1 @@
+Keyan Ding et al., DISTS. MIT License. Original implementation and weights at https://github.com/dingkeyan93/DISTS/tree/1267d8cb626c98706db3697422701c56a85ebf2e/DISTS_pytorch . The constructor accepts an explicit copy of pretrained VGG16 features, only tensor weights are loaded from the local folder, and the demo block was omitted. The scoring rule is unchanged.
