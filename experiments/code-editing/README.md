@@ -20,7 +20,7 @@ python3 ops/test_fold.py
 4. 输入为单幅 8 位灰度或 RGB，尺寸 256×256 或 512×512。输出是浮点亮度和便于查看的 8 位 PNG。在同一软件栈和设备上使用自己生成的文件。下面的 `sample.png` 需自行放置，输出文件名须为空闲路径。
 
 ```bash
-export CE_STRICT=1 CE_THREADS=2
+export CE_STRICT=1 CE_THREADS=1
 python src/fast.py encode sample.png output/base.flx --method A
 python src/fast.py decode output/base.flx output/base.png --npy
 python src/fast.py encode sample.png output/block.flx --method Block
@@ -31,6 +31,8 @@ python src/fast.py decode output/budget.flx output/budget.png --npy
 
 `One` 和 `Three` 对应单点和三点残差，`Block` 为小块残差，`BudgetBlock` 使用训练集固定宽度的背景量化再加小块残差。显式指定方法便于复核。每个方法独立编码。命令可以写出诊断 JSON，记录摘要及运行环境，解码所需的附加信息在文件内。若用 `Blind`、`Guided` 或 `AlignedNet`，还需第 100 轮卷积权重、匹配的 model.json，且解码时应明确启用 `--post yes`。所有数字按真实二进制长度和完整精度重建计算，诊断文件不计费。
 
+上例固定为 CPU 单线程复核条件。如果要复跑 4090 上的正式实验，应在编码与解码时都用 `CE_THREADS=2`。单线程和双线程在同一台 CPU 上也可能生成相同长度、不同内容的文件。保留同名日志可在解码前检查环境和摘要。
+
 ## 批量实验
 
 * 训练、测试顺序在 [inputs](inputs/)。NUDT-SIRST 两份列表无重名。公开数据源为 [BasicIRSTD](https://github.com/XinyiYing/BasicIRSTD)。已发布表格保留列表顺序。前 32 张参与过方法探索，后 632 张单独统计。
@@ -40,3 +42,7 @@ python src/fast.py decode output/budget.flx output/budget.png --npy
 * 跨机器的算术编码可能受设备、浮点实现、线程、依赖版本影响。校验失败时先检查软件栈和权重身份，再核对初始 A 文件。不要跳过校验或混合不同版本的重建。
 
 第三方工具的来源和许可见 [DISTS](lib/dists/SOURCE.md)、[DNANet](lib/dnanet/README.md)、[Xu 的 SGA 实现](lib/xu/SOURCE.md)。FTIC 实验代码保留了原有目录结构。历史脚本指向原实验目录，迁移时应在新目录核查路径，避免覆盖现有输出。
+
+## 补充记录
+
+[完整实验包复算](docs/how-to.md)和[项目补充实验](docs/project-run.md)面向持有原始模型与数据的工作目录。若只取得 Git 副本，优先使用仓库根目录的离线验证脚本。[单图 L 推理](docs/inference.md)使用另一套编码入口和 L 权重。[测试顺序](docs/test-plan.md)、[GPU 验证与中断记录](docs/GPU.md)、[局部更新设计](docs/project-pilot.md)和[补检测计划](docs/rescue.md)用于核对当时设定。实验计划不能作为已完成的证据。

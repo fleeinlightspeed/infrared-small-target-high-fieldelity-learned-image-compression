@@ -109,6 +109,94 @@ def verify(folder):
         assert add == int(row["bytes"]) - int(row["base"])
         assert add == 1 + components * (2 + int(row["profile"]))
 
+def verify_optimization():
+    """Reconstruct pooled PSNR from unrounded per-image dB values, grouped by method."""
+    root = RESULTS / "codec"
+    a = {row["name"]: row for row in read(RESULTS / "budget664/details.csv") if row["label"] == "A"}
+    assert set(a) == set(TEST)
+    expected = {"balle32", "direct32", "factor32", "joint32", "local32",
+                "long32", "paired32", "simple32", "weights32", "combine32"}
+    assert expected <= {p.parent.name for p in root.glob("*/summary.csv")}
+    count = 0
+    for p in sorted(root.glob("*/summary.csv")):
+        if p.parent.name.startswith("combine"):
+            continue
+        samples = read(p.with_name("by_image.csv"))
+        names = [r["name"] for r in samples]
+        assert len(names) in (32, 664) and names == TEST[:len(names)]
+        for r in samples:
+            close(r["n_target_px"], a[r["name"]]["target_px"])
+        px = sum(int(a[n]["target_px"]) for n in names)
+        measurements = {}
+        for row in read(p):
+            k = row["label"]
+            size = sum(int(x[k + "_bytes"]) for x in samples)
+            sse = math.fsum(float(x["n_target_px"]) * 255**2 * 10**(-float(x[k + "_psnr"]) / 10)
+                            for x in samples)
+            assert k not in measurements
+            measurements[k] = (size, psnr(sse, px))
+        same_a = (sum(int(a[n]["bytes"]) for n in names), psnr(sum(float(a[n]["target_sse"]) for n in names), px))
+        if "A" in measurements:
+            for x, y in zip(measurements["A"], same_a):
+                close(x, y)
+        for name in ["summary.csv", "versus_A.csv"]:
+            if not p.with_name(name).is_file():
+                continue
+            rows = read(p.with_name(name))
+            values = dict(measurements)
+            if name == "versus_A.csv":
+                values["A"] = same_a
+                assert rows[0]["label"] == "A"
+            ref_size, ref_target = values[rows[0]["label"]]
+            assert len(values) == len(rows) and set(values) == {r["label"] for r in rows}
+            for row in rows:
+                size, target = values[row["label"]]
+                close(len(names), row["n"])
+                close(px, row["target_px"])
+                close(size, row["bytes"])
+                close(8 * size / (len(names) * 65536), row["bpp"])
+                close(target, row["target"])
+                close(target - ref_target, row["target_gain"])
+                close(100 * (size / ref_size - 1), row["rate_pct"])
+        count += len(measurements)
+    print(f"Verified {count} optimization rows from per-image sizes and target PSNR.")
+
+
+def verify_selection():
+    """Check the selected file for every image in the batch and joint comparisons."""
+    root = RESULTS / "codec"
+    def check(rows, record):
+        def total(field):
+            return math.fsum(float(r[field]) for r in rows)
+        n = len(rows)
+        assert n == int(record["n"])
+        close(total("bytes"), record["bytes"])
+        close(8 * total("bytes") / (65536 * n), record["bpp"])
+        close(psnr(total("target_sse"), total("target_px")), record["target"])
+        close(psnr(total("bg_sse"), 65536 * n - total("target_px")), record["bg"])
+        close(psnr(total("instance_mse_sum"), total("object_count")), record["instance"])
+    count = 0
+    assert {"poolB", "poolLocal"} <= {p.parent.name for p in root.glob("pool*/budget.csv")}
+    for p in sorted(root.glob("pool*/budget.csv")):
+        streams = unique(read(p.with_name("decoded.csv")), ["name", "sha"])
+        choices = unique(read(p.with_name("decisions.csv")), ["group", "name"])
+        for row in read(p):
+            rows = []
+            for key in TEST[:int(row["n"])]:
+                choice = choices[row["method"], key]
+                stream = streams[key, choice["sha"]]
+                close(stream["bytes"], choice["bytes"])
+                rows.append(stream)
+            check(rows, row)
+            count += 1
+    for p in sorted(root.glob("combine*/summary.csv")):
+        choices = unique(read(p.with_name("by_image.csv")), ["label", "name"])
+        for row in read(p):
+            check([choices[row["label"], n] for n in SCOPES[row["scope"]]], row)
+            count += 1
+    print(f"Verified {count} pooled-budget and combined selection rows.")
+
+
 def main():
     if not __debug__:
         raise SystemExit("Run without -O so that assertions remain enabled.")
@@ -124,6 +212,8 @@ def main():
         if name == "phase664" and not folder.exists():
             continue
         verify(folder)
+    verify_optimization()
+    verify_selection()
     print("OK. Checked split, counts, byte totals, reconstruction errors and detector totals.")
     print("Raw files and models are not loaded. Stored hashes are not a substitute for decoding.")
 if __name__ == "__main__":
