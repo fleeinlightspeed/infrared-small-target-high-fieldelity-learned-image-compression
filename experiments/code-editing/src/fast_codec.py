@@ -8,13 +8,15 @@ from anchor_stream import BASE,MAGS,wrap,unwrap,pack_side,dimensions
 from residual_net import load_filter
 from block_stream import MAGIC,block_side,separate,attach
 from check_prediction import read_net
+import fold_stream as fold
 
 ALLOWED=((256,256),(512,512))
-ROUTES=('A','Blind','One','Three','Guided','Slim','Aligned','AlignedNet','Sharp','Feed','Unit','Block','BudgetBlock')
+ROUTES=('A','Blind','One','Three','Guided','Slim','Aligned','AlignedNet','Sharp','Feed','Unit','Block','BudgetBlock','Fold','BudgetFold')
+FOLD={'Fold','BudgetFold'}
 BLOCK={'Block','BudgetBlock'}
 POST={'Guided','AlignedNet','Blind'}
 PREDICT=set(ROUTES)-{'A','Blind'}
-ADJUST={'Slim','Aligned','AlignedNet','BudgetBlock'}
+ADJUST={'Slim','Aligned','AlignedNet','BudgetBlock','BudgetFold'}
 EXTRA=dict(One=1,Three=3,Guided=3,Aligned=3,AlignedNet=3)
 EXTRA_DIR=HERE/'runs/extraA'
 def parameters():
@@ -81,6 +83,10 @@ class Fast(Coder):
             raw=super().encode(q,r)
         finally:self.saving=False
         if shape!=(256,256):raw=raw[:4]+struct.pack('>2I',*shape)+raw[12:]
+        if route in FOLD:
+            original=luma(x)[0,0].cpu().numpy()
+            core=c[0,0].cpu().numpy().astype(bool)
+            return fold.wrap_fold(raw,fold.encode_fold(original,core,fold.PROFILE))
         if route not in EXTRA and route not in BLOCK:return raw
         # Reuse the encoder's parallel entropy prediction. No second analysis, no range decode of y.
         corr=self.correction
@@ -95,7 +101,11 @@ class Fast(Coder):
     def receive(self,blob,post=False):
         shape=dimensions(blob)
         if shape not in ALLOWED:raise ValueError('Unsupported frame dimensions')
-        if blob[:4]==BASE:raw=blob;d=m=None
+        side=None
+        if blob[:4]==fold.MAGIC:
+            if post:raise ValueError('FM24 uses its own decoder. Disable the postfilter.')
+            raw,side=fold.parts_fold(blob)
+        elif blob[:4]==BASE:raw=blob;d=m=None
         elif blob[:4]==MAGIC:raw,d,m=separate(blob)
         else:raw,d,m=unwrap(blob)
         dims,hyper,head,z,y=wire.frame_unpack(raw)
@@ -104,6 +114,10 @@ class Fast(Coder):
         if shape==(256,256):pic=super().decode(raw)[2]
         else:pic=wire.decode(self.net,raw,MODE,self.tmp)[1]
         x=luma(pic)
+        if side is not None:
+            y=x[0,0].cpu().numpy()
+            delta,_=fold.restore(side,y,fold.PROFILE)
+            return np.clip(y+delta,0.,255.)
         if d is not None:
             dt,s=[torch.as_tensor(t,device=DEVICE,dtype=torch.float32)[None,None]for t in (d,m)]
             x=self.filter(x,dt,s) if post else (x+dt).clamp(0.,255.)

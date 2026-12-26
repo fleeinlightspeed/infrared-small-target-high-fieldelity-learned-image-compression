@@ -29,7 +29,7 @@ python src/fast.py encode sample.png output/budget.flx --method BudgetBlock
 python src/fast.py decode output/budget.flx output/budget.png --npy
 ```
 
-`One` 和 `Three` 对应单点和三点残差，`Block` 为小块残差，`BudgetBlock` 使用训练集固定宽度的背景量化再加小块残差。显式指定方法便于复核。每个方法独立编码。命令可以写出诊断 JSON，记录摘要及运行环境，解码所需的附加信息在文件内。若用 `Blind`、`Guided` 或 `AlignedNet`，还需第 100 轮卷积权重、匹配的 model.json，且解码时应明确启用 `--post yes`。所有数字按真实二进制长度和完整精度重建计算，诊断文件不计费。
+`One` 和 `Three` 对应单点和三点残差，`Block` 为小块残差，`BudgetBlock` 使用训练集固定宽度的背景量化再加小块残差。`Fold` 与 `BudgetFold` 用原图亮度余数取代残差。解码器参数已固定在代码里。显式指定方法便于复核。每个方法独立编码。命令可以写出诊断 JSON，记录摘要及运行环境，解码所需的附加信息在文件内。若用 `Blind`、`Guided` 或 `AlignedNet`，还需第 100 轮卷积权重、匹配的 model.json，且解码时应明确启用 `--post yes`。所有数字按真实二进制长度和完整精度重建计算，诊断文件不计费。
 
 上例固定为 CPU 单线程复核条件。如果要复跑 4090 上的正式实验，应在编码与解码时都用 `CE_THREADS=2`。单线程和双线程在同一台 CPU 上也可能生成相同长度、不同内容的文件。保留同名日志可在解码前检查环境和摘要。
 
@@ -46,3 +46,10 @@ python src/fast.py decode output/budget.flx output/budget.png --npy
 ## 补充记录
 
 [完整实验包复算](docs/how-to.md)和[项目补充实验](docs/project-run.md)面向持有原始模型与数据的工作目录。若只取得 Git 副本，优先使用仓库根目录的离线验证脚本。[单图 L 推理](docs/inference.md)使用另一套编码入口和 L 权重。[测试顺序](docs/test-plan.md)、[GPU 验证与中断记录](docs/GPU.md)、[局部更新设计](docs/project-pilot.md)和[补检测计划](docs/rescue.md)用于核对当时设定。实验计划不能作为已完成的证据。
+
+
+## 用 Git 表格生成无搜索方案报告
+
+从本目录运行 `python3 ops/fast_report.py FTIC-A --path ../../results`。生成的 `FTIC-A.pdf` 和 `FTIC-A.html` 仅包含已提交的汇总及逐图记录。需要 NumPy、Playwright、PyMuPDF、系统 Chromium 和中文字体。此入口不会访问模型、测试集或服务器。默认配置使用 Linux 的 `/usr/bin/chromium`。单纯复算数值只用根目录下的标准库脚本即可。
+
+已交付的 `FTIC-A-fast.zip` 对应最初 13 种命令行选项，含 A、检测器和后处理所需的本地资源。使用取模扩展时，把该包内已核验的 `cache/` 放到当前 Git 代码目录，保留 Git 的新版 `src/` 和 `lib/`。不要将缓存提交到仓库。运行 `python src/fast.py encode sample.png output/fold.flx --method BudgetFold`，再执行 `python src/fast.py decode output/fold.flx output/fold.png --npy`。同一主文件用 `--post yes` 开关切换卷积的功能不适用于取模文件。

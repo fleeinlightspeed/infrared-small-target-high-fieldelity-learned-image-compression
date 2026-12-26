@@ -21,8 +21,8 @@ def compare(name,route,blob,gray,core):
         target=(folder/'originalA/packets'/(f+'.bin')).read_bytes()
     elif route in ('Feed','Sharp','Unit'):
         target=(folder/('Aone_'+route)/'packets'/(f+'_z+0_s1.bin')).read_bytes()
-    elif route in BLOCK:
-        where='block_matched'if route in ADJUST else 'block_test'
+    elif route in BLOCK or route in FOLD:
+        where=('fold_' if route in FOLD else 'block_')+('matched' if route in ADJUST else 'test')
         target=(tested/where/(f+'.bin')).read_bytes()
     elif route=='Slim':
         target=unwrap((tested/'matched'/(f+'_3.bin')).read_bytes())[0]
@@ -32,8 +32,9 @@ def compare(name,route,blob,gray,core):
     if route not in ('Feed','Sharp','Unit'):
         mode='matched' if route in ADJUST else 'ordinary'
         path=HERE/'tables/residual664'/mode/(f+'.json')
-        if route in BLOCK:
-            path=HERE/'tables/residual664'/('block_'+mode)/(f+'.json')
+        if route in BLOCK or route in FOLD:
+            kind='fold_' if route in FOLD else 'block_'
+            path=HERE/'tables/residual664'/(kind+mode)/(f+'.json')
             decoded=json.loads(path.read_text())['output']['pixels']
         elif path.is_file():decoded=json.loads(path.read_text())['outputs'][route]['pixels']
     assert blob==target,(name,route,sha(blob),sha(target))

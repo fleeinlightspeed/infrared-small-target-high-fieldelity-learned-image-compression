@@ -1,7 +1,7 @@
 """Independent timing recheck against evaluation paths and actual streams."""
 from residual_stats import *
 from extra import read
-ORDER=ORDER+['Sharp','Feed','Unit','Block','BudgetBlock']
+ORDER=ORDER+['Sharp','Feed','Unit','Block','BudgetBlock','Fold','BudgetFold']
 def timed(tag='fast',verify=False):
     out=root/'checks'
     data=read(out/(tag+'.csv'))
@@ -20,14 +20,17 @@ def timed(tag='fast',verify=False):
         assert row['image']==cases[k%n] and int(row['order'])==pos
         assert int(row['repeat'])==k//n+1 and lab==ORDER[(pos+k+1)%len(ORDER)]
         groups_[lab].append(row)
-        if lab in ['Sharp','Feed','Unit','Block','BudgetBlock']:
+        if lab in ['Sharp','Feed','Unit']:
             buf=raw(run/('Aone_'+lab)/'packets'/(stem+'_z+0_s1.bin'))
             assert sha(buf)==row['sha']and int(row['bytes'])==len(buf)
         else:
-            part='ordinary'if ORDER.index(lab)<5 else 'matched'
-            if lab=='Block':part='ordinary'
-            d=loadj(root/'tables/residual664'/part/(stem+'.json'))['outputs'].get(lab)
-            if lab in ('Block','BudgetBlock'):d=loadj(root/'tables/residual664'/('block_'+part)/(stem+'.json'))['output']
+            part='matched'if lab in ('Slim','Aligned','AlignedNet','BudgetBlock','BudgetFold') else 'ordinary'
+            phase=root/'tables/residual664'
+            if lab.endswith(('Fold','Block')):
+                kind='fold_' if lab.endswith('Fold') else 'block_'
+                d=loadj(phase/(kind+part)/(stem+'.json'))['output']
+            else:
+                d=loadj(phase/part/(stem+'.json'))['outputs'][lab]
             assert row['verified']=='1' and row['sha']==d['sha']and row['pixels']==d['pixels'] and int(row['bytes'])==d['bytes']
         assert math.isclose(float(row['encode'])+float(row['decode']),float(row['total']))
         assert math.isclose(float(row['prepare'])+float(row['pack']),float(row['encode']))

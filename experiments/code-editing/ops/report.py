@@ -842,7 +842,8 @@ def write(root,tab,name):
     additions=[a_summary(s,joint,plain)]
     if direct:additions.append(direct_page(direct,get('paired32')))
     if plain:additions.append(one_pass(plain))
-    pages=additions+pages
+    import fast_report
+    pages=fast_report.pages(root)+additions+pages
     portfolios=next((root/'tables'/k for k in ['combine664','combine32']if (root/'tables'/k/'combination.json').exists()),None)
     if portfolios:pages.append(complementary(portfolios))
     if (root/'tables/rescue/rescue.json').exists():pages.append(rescue(root/'tables/rescue'))
@@ -855,7 +856,7 @@ def write(root,tab,name):
     author_data=next((d for d in (root/'tables/author',l.base/'tables/author') if (d/'audit.json').exists()),None)
     if author_data:pages.append(author(author_data))
     pages.append(evidence(s))
-    l.export(name,'清华与哈工大编码方法的红外实验',pages)
+    l.export(name,'红外目标压缩与真实码流测评',pages)
     l.render(name)
 if __name__=='__main__':
     a=argparse.ArgumentParser()

@@ -37,6 +37,12 @@ def verify(folder):
     for row in read(folder / "instances.csv"):
         instances[row["name"], row["label"]].append(row)
     tags = {row["label"] for row in details.values()}
+    expected_tags = {"A", "Blind", "One", "Three", "Guided", "Block"}
+    if data["matched"]:
+        expected_tags.update({"Slim", "Aligned", "AlignedNet", "BudgetBlock"})
+    if data.get("fold"):
+        expected_tags.update({"Fold", "Center", "BudgetFold", "BudgetCenter"})
+    assert tags == expected_tags
     assert len(details) == len(instances) == len(TEST) * len(tags)
     assert len(by_image) == 2 * len(details)
     assert len(data["comparisons"]) == len(read(folder / "comparisons.csv"))
@@ -45,7 +51,8 @@ def verify(folder):
     for name in TEST:
         a = details[name, "A"]
         same = lambda t: details[name, t]
-        for left, right in [("A", "Blind"), ("Three", "Guided"), ("Aligned", "AlignedNet")]:
+        for left, right in [("A", "Blind"), ("Three", "Guided"), ("Aligned", "AlignedNet"),
+                            ("Fold", "Center"), ("BudgetFold", "BudgetCenter")]:
             if right in tags:
                 assert same(left)["sha"] == same(right)["sha"]
         for left, right in [("Three", "Block"), ("Aligned", "BudgetBlock"), ("Three", "Fold"), ("Aligned", "BudgetFold")]:
@@ -103,11 +110,28 @@ def verify(folder):
         close(100 * det("tp") / (det("tp") + det("fp") + det("fn")), item["iou"])
         close(100 * det("matched") / det("nobj"), item["pd3"])
         close(det("false_px") * 1e6 / (len(names) * 65536), item["fa3"])
-    for row in read(folder / "side.csv"):
+    side = unique(read(folder / "side.csv"), ("name", "mode", "profile"))
+    for entry in data["overhead"]:
+        selected = [side[name, entry["mode"], str(entry["profile"])] for name in TEST]
+        for k in ("components", "anchors", "targets", "base", "bytes", "extra"):
+            assert sum(int(r[k]) for r in selected) == entry[k]
+    assert len(side) == len(TEST) * len(data["overhead"])
+    for row in side.values():
         components = int(row["components"])
         add = int(row["extra"])
         assert add == int(row["bytes"]) - int(row["base"])
         assert add == 1 + components * (2 + int(row["profile"]))
+        n = row["name"]
+        matched = row["mode"].endswith("matched")
+        tag = "Slim" if matched else "A"
+        assert row["base"] == details[n, tag]["bytes"]
+        if row["mode"].startswith("fold_"):
+            key = "BudgetFold" if matched else "Fold"
+        elif row["mode"].startswith("block_"):
+            key = "BudgetBlock" if matched else "Block"
+        else:
+            key = "Aligned" if matched else ("Three" if int(row["profile"]) == 3 else "One")
+        assert row["bytes"] == details[n, key]["bytes"]
 
 def verify_optimization():
     """Reconstruct pooled PSNR from unrounded per-image dB values, grouped by method."""

@@ -3,6 +3,8 @@ from anchor_stream import BASE,layout,dimensions
 from scipy.ndimage import label,find_objects,uniform_filter
 import numpy as np
 MAGIC=b'FM24'
+# FM24 fixes this shared decoder profile. Do not tune it on test pictures.
+PROFILE={'bits': 2, 'texture': True, 'step': 4, 'coef': [3.5954591522353874, -1.5611331787329408, 0.5663879281961611, -0.17608007929524783]}
 def support(b):
     if b not in (1,2,3,4):raise ValueError('precision')
     # Fixed offsets take a centered, compact support. Raster order breaks ties.
@@ -83,6 +85,7 @@ def wrap_fold(frame,side):
     if frame[:4]!=BASE or not side or len(side)!=1+side[-1]*(prefix+3):raise ValueError('packet')
     return MAGIC+frame[4:]+side
 def parts_fold(blob):
+    if len(blob)<29 or blob[:4]!=MAGIC:raise ValueError('missing FM24 frame')
     prefix,_=layout(dimensions(blob),3)
     off=len(blob)-1-(prefix+3)*blob[-1]
     if blob[:4]!=MAGIC or off<28:raise ValueError('frame')

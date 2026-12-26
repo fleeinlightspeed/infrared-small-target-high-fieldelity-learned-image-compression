@@ -33,13 +33,24 @@ def display(table,filename):
             if doc.get('block'):
                 views['Block']=loadj(root/'tables/residual664/block_ordinary'/(stem+'.json'))['output']
                 if doc['matched']:views['BudgetBlock']=loadj(root/'tables/residual664/block_matched'/(stem+'.json'))['output']
+            folded={}
+            if doc.get('fold'):
+                from fold_stream import parts_fold,restore,PROFILE
+                for split,mode,tag,neg in [('ordinary','test','Fold','Center'),('matched','matched','BudgetFold','BudgetCenter')]:
+                    item=loadj(root/'tables/residual664'/('fold_'+split)/(stem+'.json'))
+                    views[tag],views[neg]=item['output'],item['center']
+                    packet=raw(OUT/('fold_'+mode)/(stem+'.bin'))
+                    assert sha(packet)==views[tag]['sha']==views[neg]['sha']
+                    side=parts_fold(packet)[1]
+                    marks=restore(side,np.zeros((256,256),'f'),PROFILE)[1]
+                    folded[tag]=folded[neg]=[np.flatnonzero(marks[s]).tolist()for s in cuts]
             opts={}
             for k,q in views.items():
                 mse=(f32(q['target']).astype(float)-true.astype(float))**2
                 sums=np.bincount(parts[gt],weights=mse,minlength=len(area)+1)[1:]
                 obj=[round(ps(a,b),6)if a else None for a,b in zip(sums,area)]
                 packet=q['bytes'];delta=packet-views['A']['bytes']
-                aux=None
+                aux=folded.get(k)
                 if k in ['One','Three','Guided','Aligned','AlignedNet']:
                     phase='matched'if k.startswith('Aligned')else 'test'
                     kind=1 if k=='One'else 3
@@ -64,12 +75,15 @@ def display(table,filename):
             assert list(opts)==labels
             content[name]=dict(cuts=patches,options=opts)
     data=dict(rows=rows,labels=labels,pictures=content,anchor=False,fast=True,initial=('BudgetBlock'if doc['matched']else 'Block')if doc.get('block')else ('Aligned'if doc['matched']else 'Three'))
+    given_fold=doc.get('fold')
     doc=(root/'ops/explorer.template.html').read_text()
     doc=doc.replace('DISTS ↓','逐目标 dB').replace('DISTS 衡量整图感知差异。原始文件计入所有帧头与步长字段。','逐目标列先计算各目标均方误差的均值，再转 dB。模型权重不计入逐图码率。')
     doc=doc.replace('<label><input type="checkbox" id="box">编码器框</label>','<input type="checkbox" id="box" hidden><label><input type="checkbox" id="correction">修正点</label>')
     doc=doc.replace('白色为框','粉点为位流中传输的位置')
     a=doc.index('<h3>如何选包');b=doc.index('</p>',a)
     doc=doc[:a]+'<h3>如何修正</h3><p>稀疏方案每个预测连通域传一个或至多三个亮度误差。误差块方案传局部低位宽补偿。仅解码卷积和 A 使用相同文件。背景量化采用训练时固定的参数。真值只用于事后评测。'+doc[b:]
+    if given_fold:
+        doc=doc.replace('仅解码卷积和 A 使用相同文件。','取模方案只传原亮度的余数。最近中心和取模使用相同文件，分别用最近中心和训练集拟合的四个系数恢复。仅解码卷积和 A 使用相同文件。')
     text=doc.replace('__PAYLOAD__',json.dumps(data,separators=(',',':'),ensure_ascii=False,allow_nan=False).replace('</','<\\/'))
     (root/filename).write_text(text)
     print('interactive',filename,n,len(rows),len(text))

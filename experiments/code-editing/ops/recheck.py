@@ -158,6 +158,7 @@ def main():
         names.extend(p.parent.name for p in sorted((root/'tables').glob('*/combination.json')))
         names.extend(p.parent.name for p in sorted((root/'tables').glob('*/rescue.json')))
         names.extend(p.parent.name for p in sorted((root/'tables').glob('*/filtered.json')))
+        if (root/'tables/fastNative201/native_fast.json').exists():names.append('fastNative201')
         if (root/'tables/author/audit.json').exists():names.append('author')
         for row in (root/'checks').glob('cli_*.json'):
             if row.name=='cli_native512.json':
@@ -211,13 +212,18 @@ def main():
     for tbl in names:
         path=root/'tables'/tbl
         if tbl=='author':author_check()
+        elif tbl=='fastNative201':
+            import check_quick_native
+            check_quick_native.main(verify=True)
         elif (path/'filtered.json').exists():
             import residual_stats,residual_verify
             cfg=load(path/'filtered.json')
             block=cfg.get('block',False)
             base=('budget'if cfg['matched']else 'block')if block else ('aligned'if cfg['matched']else 'residual')
+            fold=cfg.get('fold',False)
+            if fold:base='phase'
             assert tbl==base+str(cfg['images'])
-            residual_stats.run_check(cfg['images'],cfg['matched'],True,block)
+            residual_stats.run_check(cfg['images'],cfg['matched'],True,block,fold)
             residual_verify.verify(cfg['images'],cfg['matched'])
         elif (path/'screen.json').exists():screen_check(path)
         elif (path/'combination.json').exists():

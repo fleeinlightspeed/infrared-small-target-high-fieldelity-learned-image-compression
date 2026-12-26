@@ -221,6 +221,43 @@ def workbook(blocks,file):
   sheet('补充预测','33　对原扩展框以外的预测增加搜索','使用 DNANet 与 MSHNet 两个检测器。逐图长度以 L 为上限，增益与文件变化相对于原双点 32 轮。',both+columns('n|图数|10|n,bytes|总字节|13|n,bpp|实际 bpp|14|q,rate|字节变化|12|p,target|目标 dB|14|d,gain|增益|13|s,lo|下界|12|d,hi|上界|12|d,bg|背景 dB|13|d,wins|改善图数|12|n,loss|退化图数|12|n,changed|文件改变数|15|n'),rescued)
   groups=[dict(v,exp=parts[v['subset']],method=labels[v['label']])for v in doc['groups']]
   sheet('补充预测分组','34　原漏检对象与新增覆盖','以原始 MSHNet 核心判定命中。按图配对重采样。新增覆盖只表示预测和标注相交。各列增益均相对于原双点 32 轮。',both+columns('images|图数|10|n,num|目标数|11|n,area|目标像素|12|n,instance|逐目标 dB|14|d,delta|逐目标增益|14|s,lo|下界|12|d,hi|上界|12|d,target|像素 dB|13|d,target_delta|像素增益|13|s,target_lo|下界|12|d,target_hi|上界|12|d,valid|有效抽样数|14|n'),groups)
+ base_dir=tables[0][1].parent
+ quick=next((base_dir/name for name in ('phase664','budget664') if (base_dir/name/'filtered.json').is_file()),None)
+ groups={'first32':'首 32 张','all':'完整 664 张','remaining':'后 632 张'}
+ if quick:
+  records=json.loads((quick/'filtered.json').read_text())
+  results=[dict(v,exp=groups[v['scope']],method=pretty(v['label']),ref=pretty(v['reference'])) for v in records['comparisons']]
+  sheet('无搜索对照','A　一次封包的实际长度与重建效果','按范围和参照列筛选。dB 差为方法减参照。每组按图配对重采样，区间仅针对本次工作点。',
+   both+columns('ref|参照|26|text,n|图像数|12|n,bytes|字节|13|n,bpp|实际 bpp|14|q,rate_pct|字节变化|15|p,target|目标 dB|13|d,target_gain|目标差|12|s,target_lo|下界|12|s,target_hi|上界|12|s,instance_gain|逐目标差|14|s,small_gain|小目标差|14|s,miss_gain|漏检差|13|s,bg_gain|背景差|12|s,full|全图 dB|13|d,improved|改善张数|13|n,worse|退化张数|13|n,shorter|更短|12|n,longer|更长|12|n,same|等长|12|n'),results,3)
+  detect=[dict(v,exp=groups[v['scope']],method=pretty(v['label']),net={'dna':'DNANet','msh':'MSHNet'}[v['detector']])for v in records['detection']]
+  sheet('无搜索检测','B　从解码亮度计算两个检测器的输出','IoU 与 Pd 用百分数，Fa 为每百万像素的未匹配区域。检测器基于相同的 3 像素匹配规则。',
+   both+columns('net|检测器|18|text,n|图数|12|n,tp|TP|12|n,fp|FP|12|n,fn|FN|12|n,iou|IoU %|12|d,objects|目标数|12|n,matched|匹配数|12|n,pd3|Pd %|12|d,fa3|Fa|12|d,false_count|未匹配数|14|n'),detect,3)
+  details_fast=read(quick/'details.csv')
+  def scaled(row):
+   sse=float(row['target_sse']);pixels=float(row['target_px']);objs=float(row['object_count'])
+   db=lambda a,b:10*math.log10(65025*a/b) if b>0 else None
+   return dict(row,method=pretty(row['label']),target=db(pixels,sse),instance=db(objs,float(row['instance_mse_sum'])),
+               bg=db(65536-pixels,float(row['bg_sse'])),bpp=int(row['bytes'])/8192)
+  sheet('无搜索逐图','C　每张测试图的码流和浮点亮度误差','GT 统计直接取自解码结果。相同码流可能使用不同的解码处理，文件和重建分别列出摘要。',
+   columns('name|文件名|16|text,method|方法|30|text,bytes|字节|11|n,bpp|实际 bpp|14|q,target_px|目标像素|12|n,target_sse|目标 SSE|16|d,target|目标 dB|13|d,instance|逐目标 dB|14|d,bg|背景 dB|13|d,object_count|目标数|12|n,small_count|小目标数|12|n,miss_count|漏检数|12|n,sha|文件 SHA-256|72|text,luma_sha|亮度 SHA-256|72|text'),[scaled(x)for x in details_fast])
+  sheet('逐目标明细','D　解码结果的每个独立目标','连通域编号从 1 开始。命中要求 GT 与原始预测核心至少相交 1 像素。面积以像素计。',
+   columns('name|图像|18|text,obj|连通域编号|15|n,method|方法|29|text,area|面积|14|n,hit|命中|14|n,mse|均方误差|18|d'),[dict(v,method=pretty(v['label']))for v in read(quick/'instances.csv')])
+  charges=read(quick/'side.csv')
+  sheet('补偿层字节','E　计数、地址与局部信号','每个域用 2 字节地址，另用 1 或 3 字节存信号，每图用 1 字节计数。覆盖像素包括所有写入位置。',
+   columns('name|图像|17|text,mode|分支|23|text,profile|每域信号字节|16|n,components|预测域数|13|n,anchors|覆盖像素|13|n,targets|其中 GT 像素|16|n,base|主层字节|14|n,extra|附加字节|14|n,bytes|文件字节|14|n'),charges)
+ split=[]
+ for title,p,*_ in tables:
+  if (p/'vs_a_splits.json').exists():
+   for v in json.loads((p/'vs_a_splits.json').read_text()):
+    split.append(dict(v,exp=title,method=pretty(v['label']),segment=groups[v['scope']]))
+ if split:
+  sheet('分段相对 A','F　首批探索和后续验证分列','所有方法统一对照原版 A。使用整图配对抽样。后 632 张不属于外部数据。',
+   both+columns('segment|范围|16|text,n|图数|11|n,bpp|实际 bpp|14|q,rate_pct|字节变化|14|p,target|目标 dB|13|d,target_gain|目标差|12|s,target_lo|下界|12|s,target_hi|上界|12|s,instance_gain|逐目标差|13|s,small_gain|小目标差|13|s,miss_gain|漏检差|13|s,bg_gain|背景差|12|s'),split,3)
+ timing=base_dir.parent/'checks/fast_summary.json'
+ if timing.exists():
+  timings=[dict(v,label=pretty(v['route'])if v['route']not in ('Unit','Sharp','Feed')else pretty('Aone_'+v['route']+'_raw')) for v in json.loads(timing.read_text())]
+  sheet('同卡计时','G　图像到完整码流，再到重建亮度','同步 GPU 计时。编码包括原图转换、所需的目标预测和熵编码，解码包括解封与亮度修正。单位均为毫秒。',
+   columns('label|方法|30|text,n|图数|10|n,repeat|重复|10|n,prepare_avg|准备与预测|15|d,pack_avg|余下编码|15|d,encode_avg|编码均值|15|d,encode_median|编码中位数|15|d,encode_p95|编码 P95|15|d,decode_avg|解码均值|15|d,decode_median|解码中位数|15|d,decode_p95|解码 P95|15|d,total_avg|合计|14|d,relative|相对耗时|14|d,peak_mb|峰值 MiB|14|d'),timings)
  wb.close()
  book=openpyxl.load_workbook(file,read_only=True,data_only=True)
  assert book['主要结果'].max_row==3+len(combined)

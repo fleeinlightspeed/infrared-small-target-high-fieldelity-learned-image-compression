@@ -203,7 +203,8 @@ def detection(rows,tag,name,detector):
     return dict(scope=name,label=tag,detector=detector,n=n,objects=obj,tp=tp,fp=fp,fn=fn,
                 iou=100*tp/(tp+fp+fn),covered=s('covered'),pd3=100*s('matched')/obj,matched=s('matched'),
                 false_count=s('false_count'),fa3=s('false_px')*1.e6/(65536*n))
-def run_check(n,matched,verify,block=False):
+def run_check(n,matched,verify,block=False,fold=False):
+    if fold:matched=block=True
     check_train()
     model=check_model()
     results,objects,predicted,overhead=read_metrics(n,matched,model)
@@ -212,6 +213,10 @@ def run_check(n,matched,verify,block=False):
         import block_stats
         block_stats.add(n,matched,results,objects,predicted,overhead)
         others=others+(['Block','BudgetBlock']if matched else ['Block'])
+    if fold:
+        import fold_stats
+        fold_stats.add(n,results,objects,predicted,overhead)
+        others=others+['Fold','Center','BudgetFold','BudgetCenter']
     sets={'first32':slice(0,32)}
     if n==664:sets.update(remaining=slice(32,None),all=slice(None))
     by={k:[r for r in results if r['label']==k]for k in others}
@@ -221,6 +226,9 @@ def run_check(n,matched,verify,block=False):
     if block:
         comparisons.append(('Block','Three'))
         if matched:comparisons.extend([('BudgetBlock','Aligned'),('BudgetBlock','Slim'),('BudgetBlock','Block')])
+    if fold:
+        comparisons.extend([('Fold','Block'),('Fold','Three'),('Fold','Center'),('BudgetFold','BudgetCenter'),
+                            ('BudgetFold','Slim'),('BudgetFold','Fold'),('BudgetFold','Aligned'),('BudgetFold','BudgetBlock')])
     rows=[];tasks=[]
     for name,sl in sets.items():
         count=len(by['A'][sl]);ix=np.random.default_rng(20261226).integers(0,count,(5000,count))
@@ -233,7 +241,7 @@ def run_check(n,matched,verify,block=False):
                     assert len(subs)==count
                     tasks.append(detection(subs,tag,name,detector))
     costs=[]
-    for phase,k in [('ordinary',1),('ordinary',3),('matched',3),('block_ordinary',3),('block_matched',3)]:
+    for phase,k in [('ordinary',1),('ordinary',3),('matched',3),('block_ordinary',3),('block_matched',3),('fold_ordinary',3),('fold_matched',3)]:
         entries=[r for r in overhead if r['mode']==phase and r['profile']==k]
         if not entries:continue
         assert len(entries)==n
@@ -242,9 +250,11 @@ def run_check(n,matched,verify,block=False):
         costs.append(dict(mode=phase,profile=k,**total))
     phase=('aligned' if matched else 'residual')+str(n)
     if block:phase=('budget'if matched else 'block')+str(n)
+    if fold:phase='phase'+str(n)
     dest=root/'tables'/phase
     doc=dict(images=n,model=model,matched=matched,comparisons=rows,detection=tasks,overhead=costs)
     if block:doc['block']=True
+    if fold:doc['fold']=True
     if not verify:
         dest.mkdir(exist_ok=True)
         (dest/'filtered.json').write_text(json.dumps(doc,allow_nan=False,indent=1))
@@ -270,5 +280,6 @@ if __name__=='__main__':
     p.add_argument('--n',type=int,choices=(32,664),default=664)
     p.add_argument('--matched',action='store_true')
     p.add_argument('--block',action='store_true')
+    p.add_argument('--fold',action='store_true')
     p.add_argument('--verify',action='store_true')
     run_check(**vars(p.parse_args()))

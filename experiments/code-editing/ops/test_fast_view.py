@@ -22,6 +22,13 @@ def check(name):
         p.locator('#summary button[data-k=Three]').click()
         assert p.locator('#method').input_value()=='Three'
         for flag in ('gt','pred','correction'):p.locator('#'+flag).check()
+        if p.evaluate("db.labels.includes('Fold')"):
+            p.locator('#method').select_option('BudgetFold')
+            p.locator('#ref').select_option('BudgetCenter')
+            assert p.evaluate('db.pictures[names[curr]].options.BudgetFold.sha===db.pictures[names[curr]].options.BudgetCenter.sha')
+            assert p.evaluate('db.pictures[names[curr]].options.Fold.mark[ob].every(i=>i>=0&&i<1024)')
+            p.locator('#ref').select_option('A')
+            p.locator('#method').select_option('Three')
         p.locator('#display').select_option('error')
         assert p.evaluate("db.pictures[names[curr]].options.Three.mark[ob].every(i=>i>=0&&i<1024)")
         p.screenshot(path=str(root/'checks'/'decoder-desktop.png'),full_page=True)

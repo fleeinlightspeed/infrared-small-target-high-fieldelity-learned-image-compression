@@ -35,7 +35,9 @@ def execute():
         tick=now()
         blob,c=codec.packet(rgb,args.method)
         elapsed=now()-tick
-        raw_size=len(blob)if blob[:4]==BASE else len((separate if blob[:4]==MAGIC else unwrap)(blob)[0])
+        if blob[:4]==BASE:raw_size=len(blob)
+        elif blob[:4]==fold.MAGIC:raw_size=len(fold.parts_fold(blob)[0])
+        else:raw_size=len((separate if blob[:4]==MAGIC else unwrap)(blob)[0])
         count=int(c.sum()) if c is not None else None
         note=dict(route=args.method,post=args.method in POST,method_id=blob[:4].decode('ascii'),env=current(),sha=sha(blob),size=len(blob),
                   bpp=8*len(blob)/np.prod(rgb.shape[:2]),extra=len(blob)-raw_size,predicted=count,seconds=elapsed,

@@ -1,5 +1,6 @@
 import re
-FAST={'Block':'误差块','BudgetBlock':'背景量化 + 误差块','A':'A 原版','Blind':'仅解码卷积','One':'单点','Three':'三点','Guided':'三点 + 卷积',
+FAST={'Fold':'亮度取模','Center':'最近中心','BudgetFold':'背景量化 + 取模','BudgetCenter':'背景量化 + 最近中心',
+      'Block':'误差块','BudgetBlock':'背景量化 + 误差块','A':'A 原版','Blind':'仅解码卷积','One':'单点','Three':'三点','Guided':'三点 + 卷积',
       'Slim':'背景量化','Aligned':'背景量化 + 三点','AlignedNet':'背景量化 + 三点 + 卷积'}
 def short(x):
     if x in FAST:return FAST[x]
