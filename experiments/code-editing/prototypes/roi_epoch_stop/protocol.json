@@ -1,0 +1,28 @@
+{
+  "validation_only": true,
+  "cut": 10,
+  "budget": 32,
+  "reason": "Rounded mean predicted STOP on the 563 training images, out of fold, 16 actors, original 60 epochs.",
+  "training_mean": 10.084591474245116,
+  "source": "556bddd0c4c3985125c5919095b93b5b2adad78a1fb3ac9eb55523e49e7ec878",
+  "original": "6f5cdbbf523066cefe17118b2f82f5fdbff2d5c08600e4c62a7cb63e38471bd1",
+  "actors": {
+    "N02E16": "7e6a6ad7ecb06f167987bed5aa7f4c6e7b2170e685da9e4189c6500dde1678b1",
+    "N02E30": "c3fa16ffe85e5d51fad0b61a0c78a3470df6179477582ac1a9b96edaeb70d8a6",
+    "M02E03": "e73ed2d4e0489163ead5cc66371240e8a86b80aecd48647e50ef519911ba9228",
+    "M02E30": "2dc8ac629a1d7d4569b205601feace3ac88f5c8e3673bcd2de98c1c8a597642d",
+    "N01E03": "9cedd5e7940a66c7ad7333d3eee6c42aaca2762d4f8f8e3c3dca2772f074135f",
+    "N01E30": "3531e1d1a3351872ddc1a1caaa56a051bdd1d5cbff97990b716e106ff016cbb8",
+    "C01E09": "b46a0602587883950625cf7c0137c8567e4c709c90bcff70bdfb7334584007f2",
+    "C01E30": "abf385404c92f67648dc30c3674a14be0ef2bd07cad5b84f156440b088433a93",
+    "M01E13": "34596a8f1e9b5c5aacf923633508a4eb6ed5de4dbe6a3ce541aa15a9206cb6bf",
+    "M01E30": "b23de0d7908f22dea6075a4f416bbb43eb9ee5d6f7fd58fade40fb85484685ab",
+    "W01E26": "16f602e6f0669b39aa63bb9677e49f2d65ceb55f3b9ca9f0c1ad1ce5cd0c0775",
+    "W01E30": "276c4b85cd64d5773af49116633f8248b371faf54f58a3aae8b55697b39e2f3d",
+    "C02E03": "ee9d601b1c8c505a7b4a57dd38776114e12b5d1481df59d87fa98343ed06bc86",
+    "C02E30": "ea09d9606c0b3a4be2d2a6dbe0e79a643c765920a2d002ed5d722b2fadd26121",
+    "W02E08": "10b51bbc4c38d3053798236d83da2815423592a775f602239b6b7c3b4deb2903",
+    "W02E30": "26a1b84b6c82aeaca5125b520edc1e779db0936c030dd9f53a76a3151e0c3d37"
+  },
+  "notes": "Additional control specified after validation, before the fixed-10 run. No using test feedback to select any weights or thresholds."
+}

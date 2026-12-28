@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>潜变量修正 · 逐轮验证与真实文件复核</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f2;color:#142d2a;font:15px/1.7 system-ui,"Noto Sans CJK SC",sans-serif;font-variant-numeric:tabular-nums}
+header{background:#103831;color:#fff;padding:42px max(calc((100vw - 1090px)/2),5vw) 68px}header p{color:#d0e1de;max-width:82ch}small,.small{font-size:13px;color:#536864}.eyebrow{font-weight:620;letter-spacing:.14em;color:#9ae4c4;font-size:13px}
+main{width:min(1090px,91%);margin:-45px auto 55px}h1{font-size:clamp(27px,3.6vw,40px);margin:10px 0;letter-spacing:.01em}h2{font-size:21px;margin:0 0 7px}h3{font-size:17px;margin:18px 0 8px}p{margin:8px 0}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.cards article,section{padding:24px;background:white;border:1px solid #dbe3de;border-radius:13px}section{margin-top:18px}
+.value{font-size:clamp(24px,3.1vw,36px);font-weight:675;letter-spacing:-.02em;color:#106650}.unit{font-size:15px;font-weight:400;color:#536864}.hint{background:#edf5f1;padding:12px 16px;border-radius:8px;margin:16px 0 5px}
+.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0}button,select{padding:7px 11px;border-radius:7px;border:1px solid #a7bdb3;color:#143e34;background:white;font:inherit}button{cursor:pointer}button:hover,button:focus-visible{background:#d8f4e9}button[aria-pressed=true]{color:white;background:#12654f;border-color:#12654f}
+.box{overflow-x:auto;border:1px solid #e0e7e2;border-radius:8px;margin:13px 0}table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap;text-align:right}th,td{padding:10px 13px;border-bottom:1px solid #e0e7e2}th{font-size:13px;background:#edf2ef;color:#52645f}tr:last-child td{border-bottom:none}td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:white;font-weight:610}th:first-child{background:#edf2ef}tr[data-mark=true] td{background:#e3f3ed}
+.plot{width:100%;min-height:240px;overflow:hidden}svg{display:block}label{font-weight:550}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:#495d58}.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px}
+input[type=range]{accent-color:#106650;flex:1;min-width:100px}
+.readout{border-left:3px solid #ce7b35;padding:7px 14px;background:#faf7ef;min-height:42px}
+details{margin:10px 0}summary{cursor:pointer;font-weight:600}footer{padding:20px 4px;color:#566965}
+@media(max-width:670px){header{padding-top:26px}main{width:94%}.cards{grid-template-columns:1fr;gap:7px}.cards article{padding:13px 16px;display:grid;align-items:center;grid-template-columns:1.3fr 1fr}.cards small{grid-column:span 2}.cards .value{text-align:right}section{padding:16px 12px}h2{font-size:19px}td,th{padding:8px}body{font-size:14px}.controls{gap:8px}}
+@media print{body{background:#fff}header{background:#fff;color:#142d2a;padding:15px}main{width:100%;margin:0}section{break-inside:avoid}header p,.eyebrow{color:#485c57}.box{overflow:visible}td,th{font-size:10px;padding:4px}button,input{display:none}}
+.sampleLayout{display:grid;grid-template-columns:minmax(240px,335px) 1fr;gap:24px;align-items:start;margin-top:16px}
+#spatial{width:100%;border-radius:10px;overflow:hidden;background:#1f2729}
+#spatial svg{width:100%;height:auto}#editInfo{min-width:0}
+.sampleTitle{font-size:20px;color:#125d4d;line-height:1.4;font-weight:650;padding:5px 0}
+#integer{display:inline-block;min-width:136px;font-size:30px;letter-spacing:.02em;font-weight:650;color:#136650}
+#stopLogits{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+#stopLogits div{background:#f2f6f3;border:1px solid #e0e6e1;padding:10px 13px;border-radius:8px}
+#stopLogits strong{display:block;font-size:21px;font-weight:600}
+#stopLogits [data-stop=true]{background:#fdf2e7;color:#974411}
+#sampleNote{font-size:14px;color:#4e635f}.tagDot{display:inline-block;width:11px;height:11px;margin-right:5px;border:1px solid #47625a}
+#stepNav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+#stepNav button{padding:5px 12px}button:disabled{cursor:default;color:#889796;background:#f0f3f0;border-color:#d7e1de}
+@media(max-width:670px){.sampleLayout{grid-template-columns:1fr;gap:10px}#spatial{max-width:350px;margin:auto}#stepNav input{width:100%;flex-basis:100%;order:3}}
+</style>
+<header>
+<div class="eyebrow">FTIC-L　 /　 NUDT-SIRST　 /　 2026.12.28</div>
+<h1>潜变量修正的验证与测试</h1>
+<p>每次只改一个整数。最多修改 32 次，允许提前停止。以下测试结果均按最终发送文件统计，比较基线是同一幅图的原始 FTIC-L。</p>
+</header>
+<main>
+<div class="cards" id="cards"></div>
+<section>
+<h2>01　最终文件的效果</h2>
+<p id="finding"></p>
+<div id="mainTable"></div>
+<details id="risk"><summary>改善是否集中在少数图像上</summary>
+<p>把整张图的真值目标像素相加后分组。目标增益按总平方误差计算，逐图中位数则给每张图相同的权重。两者回答不同的问题。</p>
+<div id="riskTable"></div>
+<p id="concentration" class="small"></p>
+</details>
+<div id="paired"></div>
+<p class="small">目标增益先合并所有标注目标的平方误差，再换算成 dB。回退指修改后的试编码超过该图原始字节数，因此仍发送原文件。发送端无需像素重建，仍需试编码和长度比较。</p>
+</section>
+<section id="trajectory">
+<h2>看一张验证图上的每一步</h2>
+<p>从原始潜变量开始，学生每次读当前的整数状态，为全部可用位置、通道和方向打分。任一停止分数达到零就停，否则执行一个得分最高的动作。</p>
+<div class="controls"><label for="actor">选择策略</label><select id="actor"></select><span id="sampleName" class="small"></span></div>
+<div class="sampleLayout">
+<div><div id="spatial"></div><div class="small" style="margin-top:6px"><span class="tagDot" style="background:#5adfbd"></span>检测区域所在格　<span class="tagDot" style="background:#ffb457"></span>本步　<span class="tagDot" style="background:#a4cfff"></span>此前</div></div>
+<div id="editInfo">
+<div id="stepNav"><button id="priorStep">上一步</button><input aria-label="查看决策步" type="range" min="1" value="1" id="stepAt"><output id="stepCount"></output><button id="nextStep">下一步</button></div>
+<div class="sampleTitle" id="moveLocation"></div><div id="integer"></div>
+<div id="stopLogits"></div>
+<p id="sampleNote"></p><p id="packetOutcome" class="hint"></p>
+</div>
+</div>
+<p class="small">示例固定为原验证集第一张图，行、列、通道从 0 计数。背景是编码器输入，网格只指示空间位置。一个系数对重建的影响可以超出所在格子。上图的动作由 CPU 重放，发送结果取自核对一致的实际编码记录。</p>
+</section>
+<section>
+<h2>02　每一轮应该保存哪份权重</h2>
+<p>先在 80 张验证图上冻结选项，随后用相同的 664 张历史测试图评估。表中括号内为所选 epoch，数值为测试增益，单位 dB。</p>
+<div id="comparison"></div>
+<details id="comparators"><summary>在同一轮比较采集策略和初始化</summary>
+<p>各分支都使用验证最高的权重。正值表示左侧的目标 PSNR 更高。区间按同一批测试图成对重抽样 10,000 次得到。</p>
+<div id="armTable"></div>
+<p>各轮使用相同图像。先在每轮求差，再对匹配轮次取平均。区间反映图像重采样的波动，未包含训练随机性。</p>
+<div id="matchedRounds"></div>
+</details>
+<div class="hint" id="avg"></div>
+<details id="sensitivity"><summary>更换验证图，会选回同一份权重吗</summary>
+<p>在 80 张图里有放回抽取 80 张，重新选择权重，重复 10,000 次。下面两列选回率表示选中原本那个 epoch 的频率。结果只表示固定训练轨迹对验证集构成的敏感度。</p>
+<div id="sensitivityTable"></div></details>
+<details><summary>各组的采集方式与实际训练配比</summary>
+<p>N 遵从正常停止。C 采集时走满 32 步。M 每轮随机让 282 张图走满，另 281 张正常停止。W 复用同轮 M 的所有样本和抽样顺序，改为继承采集者的动作权重。所有测试都恢复停止判断。</p>
+<div id="sampling"></div>
+<p>每个动作 epoch 都使用 10,844 条 G32 示范和 2,711 条学生状态。后期指已经修改至少 16 次的状态。池内保留历轮抽中的标注，训练时从中重新均匀抽取。</p>
+</details>
+</section>
+<section>
+<h2>03　查看每个 epoch 的表现</h2>
+<div class="controls">
+<label for="round">实验</label><select id="round"></select>
+<button id="quality" aria-pressed="true">目标增益</button><button id="fit" aria-pressed="false">模仿损失</button>
+</div>
+<div id="legend" class="legend"></div><div class="plot" id="plot"></div>
+<div class="controls"><label for="epoch">查看 epoch</label><input id="epoch" type="range" min="1" max="30" value="1" step="1"><output id="number"></output></div>
+<div id="point" class="readout" aria-live="polite"></div>
+<p class="small" id="note"></p>
+<details id="fitNotes"><summary>按模仿损失挑选，结果会怎样</summary>
+<p>在同样的 80 张图上，计算固定教师路径中下一步决定的负对数似然。此处只比较验证表现，所有正式选点仍按最终文件的目标增益或预定的保存规则进行。</p>
+<div id="fitTable"></div></details>
+</section>
+<section id="tail">
+<h2>04　从相同状态开始，后面的 4 步有没有用</h2>
+<p>只用于诊断。验证集上先让旧策略 P 走相同的起始动作，再由各策略强制修改 4 次。下表给出相对于同一起点的额外增益，正值表示这 4 步降低了目标误差。</p>
+<div id="later"></div>
+<p class="small">这里忽略停止，不做码长回退。这些结果无法直接当作实际文件的收益。</p>
+<details id="ownStop"><summary>沿各自的路径提前或延后停止</summary>
+<p>对每张验证图固定原轨迹，分别取自然停止位置、提前 4 步和继续 4 步的位置，只在 0 到 32 步内调整。三组独立试编码，各自超长时回退。表中给出各组相对原始 L 的目标增益，以及继续相对自然停止的差值。</p>
+<div id="ownStopTable"></div></details>
+<details id="stopLearning"><summary>停止头能否学到该走多长</summary>
+<p>下表是 563 张拟合图上的停止监督，取每组验证选中的版本。监督目标来自训练时重建的前缀检查，实际步数表示加入额外停止头后的尝试次数。最后两列分别列出应该立即停和应该至少修改 16 次的图数以及预测图数。</p>
+<div id="stoppingTable"></div>
+<p>下表用 80 张验证图实际停止时的整数状态，在 CPU 上重新计算两个分数。仅额外头要求停止时，基础网络还想继续。</p>
+<div id="stopSource"></div>
+<p class="small">G32 在学生状态重新给出的一步建议和停止头的监督是两种信号。前者比较接下来可以执行的动作，后者比较整条学生路径已经达到的多个状态。</p>
+</details>
+<details id="locations"><summary>每次实际选择修改哪里</summary>
+<p>下采样后，ROI 覆盖的格子为核心，周围一圈为邻域。统计 80 张验证图上触发码长保护前的动作。教师一行使用已保存的示范。估计节码只看动作对原始熵模型的影响，实际文件长度还取决于其他条件。</p>
+<div id="locTable"></div>
+<p class="small">动作重合按同一位置、通道和正负方向判定，不要求出现顺序相同。每个学生的重合率以自己的总动作数为分母。</p>
+</details>
+</section>
+<section id="reinforce">
+<h2>05　从模仿学习到 GRPO</h2>
+<p id="training"></p>
+<div id="rlView"></div>
+<details id="moduleBox"><summary>拆开看基础动作网络和额外停止头</summary>
+<p>冻结选点后交叉替换权重，在相同的 80 张验证图上重新编码。基础网络也有停止判断，额外停止头会读取动作分布，因此固定一部分权重并不能保证停止时间不变。</p><div id="moduleTable"></div></details>
+<details id="rlExplore"><summary>采样时探索了多少种动作</summary>
+<p>每个采样组来自同一张拟合图。动作把位置、通道和方向合在一起，第一步直接停止也算一种选择。终点按最终的整数潜变量去重。</p><div id="exploreTable"></div></details>
+<details><summary>每一步奖励如何计算</summary>
+<p>对每条训练轨迹中不同的整数状态，用固定编码器对应的真实合成网络得到图像，测量拟合图的标注目标、检测区域和背景误差。每步奖励来自质量分、熵模型估计比特变化及步数成本的变化，停止动作即时奖励为零。</p>
+<p id="terms"></p>
+<p>轨迹结束后执行实际编码。超长时只保留成本和惩罚。按同一图像的采样组比较各步和整条轨迹的表现，用裁剪后的概率比更新策略，没有 KL 约束。训练用重建图和人工标注都不会输入部署策略。</p></details>
+</section>
+<footer>本页所有数据都保存在文件内。测试图曾用于此前的研究，各轮复用同一批图像。配对区间反映这批图像的抽样波动，无法替代独立数据集检验。</footer>
+</main>
+<script id="data" type="application/json">@@DATA@@</script>
+<script>
+'use strict';
+const d=JSON.parse(document.getElementById('data').textContent);
+const $=id=>document.getElementById(id);
+const sign=(n,p=3)=>n===null||n===undefined?'—':(n>0?'+':'')+Number(n).toFixed(p).replace('-','−');
+const groupName=tag=>({M:'随机延长',N:'正常停止',C:'全程继续',W:'继承初值'}[tag[0]]||'')+' '+tag;
+const tags=Object.keys(d.runs), seed=d.seed?d.seed.group:tags[0];
+function table(id,cols,rows,active=-1){
+ $(id).innerHTML='<div class="box"><table><thead><tr>'+cols.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>'+rows.map((r,i)=>'<tr data-mark="'+(i===active)+'">'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+}
+const get=t=>d.files.find(a=>a.model===t);
+const p=get('P'),a=get(seed),rl=get('GRPO');
+const models=[['旧学生 P',p,'此前冻结的参考策略'],['模仿学习 '+seed,a,'验证选定，测试按最终文件计分']];
+if(rl)models.push(['强化学习 GRPO',rl,'相对起点 '+sign(rl.gain_db-a.gain_db)+' dB']);
+$('cards').innerHTML=models.map(([name,row,sub])=>'<article><div>'+name+'</div><div class="value">'+sign(row.gain_db)+' <span class="unit">dB</span></div><small>'+sub+'</small></article>').join('');
+$('finding').textContent='共 664 张测试图。'+(rl?'GRPO 相对模仿起点变化 '+sign(rl.gain_db-a.gain_db)+' dB，相对旧学生变化 '+sign(rl.gain_db-p.gain_db)+' dB。':'')+'按图检查，表中超出原始文件长度的结果共 '+models.reduce((s,v)=>s+v[1].larger,0)+' 份。';
+table('mainTable',['策略','目标增益','背景变化','总字节变化','回退','改善','下降','实际修改 / 图'],models.map(([name,r])=>[name,sign(r.gain_db),sign(r.bg_db,4),sign(r.byte_delta,0),r.fallback,r.improved,r.worse,r.mean_steps.toFixed(2)]));
+const span=r=>'['+sign(r.difference_db_lo)+', '+sign(r.difference_db_hi)+']';
+const rlPairs=d.paired_arms.filter(t=>t.model==='GRPO');
+if(rlPairs.length)table('paired',['比较','差值 / dB','配对 95% 区间','改善','下降','相同'],rlPairs.map(r=>['GRPO 相对 '+(r.reference==='Seed'?seed:r.reference),sign(r.difference_db),span(r),r.difference_db_wins,r.difference_db_losses,r.difference_db_ties]));
+const arms=d.paired_arms.filter(t=>t.model!=='GRPO');
+if(arms.length)table('armTable',['同轮配对','差值 / dB','配对 95% 区间','改善','下降','相同'],arms.map(r=>[r.model+' − '+r.reference,sign(r.difference_db),span(r),r.difference_db_wins,r.difference_db_losses,r.difference_db_ties]));
+else $('comparators').hidden=true;
+if(d.paired_rounds.length){
+ const rows=d.paired_rounds.filter(v=>v.setting==='Best');
+ table('matchedRounds',['各轮平均','轮数','差值 / dB','配对 95% 区间','更高轮次'],rows.map(v=>[v.contrast,v.rounds,sign(v.mean_db),'['+sign(v.lo)+', '+sign(v.hi)+']',v.wins]));
+}
+if(d.checkpoint_sensitivity.length){
+ const find=(g,c)=>d.checkpoint_sensitivity.find(v=>v.group===g&&v.criterion===c);
+ const pct=n=>(100*n).toFixed(1)+'%';
+ table('sensitivityTable',['组','最高点选回率','五期中心选回率','最高点涉及几份不同权重'],tags.map(g=>[g,pct(find(g,'best').kept_fraction),pct(find(g,'stable').kept_fraction),find(g,'best').choices]));
+}else $('sensitivity').hidden=true;
+if(d.validation_stop_source.length)table('stopSource',['策略','仅基础头','仅额外头','同时停止','其他','数值不匹配'],d.validation_stop_source.map(v=>[v.model,v.base,v.learned,v.both,v.empty+v.limit,v.mismatch]));
+if(d.risk_by_size.length){
+ const names={all:'全部','1-16':'1–16 像素','17-64':'17–64 像素','65+':'65 像素以上'};
+ const allowed=['P',seed,'GRPO'];
+ const sub=d.risk_by_size.filter(t=>allowed.includes(t.model)&&names[t.subset]);
+ table('riskTable',['策略','目标总面积','图像','目标增益','逐图中位数','下降超过 1 dB','提高超过 1 dB'],sub.map(t=>[t.model,names[t.subset],t.images,sign(t.gain_db),sign(t.median_db),t.lost_1_db,t.gained_1_db]));
+ const effect=d.influence_test.filter(t=>t.reference==='L'&&allowed.includes(t.model));
+ $('concentration').textContent='分别去掉各策略下目标误差变化绝对值最大的 5 张图，再计算相对 L 的增益。'+effect.map(v=>v.model+' '+sign(v.omit_top5_db)+' dB').join('，')+'。此处只做敏感性分析。';
+}else $('risk').hidden=true;
+if(d.example){
+ const ex=d.example, which=$('actor'), at=$('stepAt');
+ for(let tag of Object.keys(ex.models))which.add(new Option(tag==='P'?'旧学生 P':tag==='GRPO'?'强化学习 GRPO':groupName(tag),tag));
+ which.value=rl?'GRPO':seed;
+ $('sampleName').textContent=ex.name+'　·　256 × 256 像素　·　最多 32 步';
+ const cell=(x,y,fill,stroke,width=1.1)=>'<rect x="'+(x*16+0.7)+'" y="'+(y*16+0.7)+'" width="14.6" height="14.6" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+width+'"/>';
+ let backdrop='<svg viewBox="0 0 256 256" role="img" aria-label="原图与潜变量修改位置"><image href="'+ex.image+'" width="256" height="256"/>';
+ for(let i=16;i<256;i+=16)backdrop+='<path d="M0 '+i+'H256 M'+i+' 0V256" stroke="#fff" stroke-opacity=".32" stroke-width=".45"/>';
+ let core=new Set(ex.mask.map(([y,x])=>Math.floor(y/16)*16+Math.floor(x/16)));
+ for(let i of core)backdrop+=cell(i%16,Math.floor(i/16),'#5adfbd44','#5adfbd',1.5);
+ for(let [y,x] of ex.mask)backdrop+='<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="#51ffcc"/>';
+ function showStep(){
+  const item=ex.models[which.value],rows=item.steps,k=Number(at.value)-1,row=rows[k],edit=row.action==='edit';
+  $('stepCount').textContent=(k+1)+' / '+rows.length;
+  $('priorStep').disabled=k===0;$('nextStep').disabled=k===rows.length-1;
+  let frame=backdrop,seen=new Map();
+  for(let j=0;j<k;j++){let p=rows[j],id=p.row*16+p.col;seen.set(id,(seen.get(id)||0)+1)}
+  for(let [id,n] of seen){let y=Math.floor(id/16),x=id%16;
+   frame+='<circle cx="'+(16*x+8)+'" cy="'+(16*y+8)+'" r="3" fill="#a4cfff" stroke="#203a4d" stroke-width="0.8"/>';
+  }
+  if(edit)frame+=cell(row.col,row.row,'#ffb45744','#ffb457',2);
+  $('spatial').innerHTML=frame+'</svg>';
+  $('moveLocation').textContent=edit?'通道 '+row.channel+'　行 '+row.row+'　列 '+row.col:'本步停止，保留此前的修改';
+  $('integer').textContent=edit?row.old+' → '+row.new:'停止';
+  $('stopLogits').innerHTML=[['基础停止分',row.base],['额外停止分',row.head]].map(([n,z])=>'<div data-stop="'+(z>=0)+'">'+n+'<strong>'+sign(z,3)+'</strong></div>').join('');
+  $('sampleNote').textContent=edit?'已修改 '+(k+1)+' 个系数。'+(k===rows.length-1?'已用完步数。':'下一步将读取刚刚改过的整数。'):'共尝试 '+k+' 次修改。停止这一步不会修改整数。';
+  let result='该图未完全复现服务器路径，不显示对应文件长度。';
+  if(item.matched){
+   result='整条轨迹结束后，原文件 '+item.baseline+' 字节，试编码 '+item.trial+' 字节。';
+   if(item.reason==='stop')result='策略直接停止，原文件大小为 '+item.sent+' 字节。';
+   else result+=item.reason==='bytes'?'超长，改发原文件。':'发送修改后的 '+item.sent+' 字节。';
+  }
+  $('packetOutcome').textContent=result;
+ }
+ const reset=()=>{at.max=ex.models[which.value].steps.length;at.value=1;showStep()};
+ which.onchange=reset;at.oninput=showStep;
+ $('priorStep').onclick=()=>{at.stepDown();showStep()};$('nextStep').onclick=()=>{at.stepUp();showStep()};
+ reset();
+}else $('trajectory').hidden=true;
+const score=(r,k)=>sign(r[k+'_test'])+' ('+r[k+'_epoch']+')';
+table('comparison',['采集与轮次','验证最高','第 30 个','最佳五期中间点','最高减末期'],d.by_round.map(r=>[groupName(r.group),score(r,'best'),score(r,'last'),score(r,'stable'),sign(r.best_vs_last)]),tags.indexOf(seed));
+let cmp=(d.random_only_selection.length?d.random_only_selection:d.selection_pairs)[0];
+$('avg').textContent='随机初始化各轮，验证最高分相对末期权重的平均测试差值为 '+sign(cmp.average_db)+' dB，逐图配对 95% 区间 ['+sign(cmp.lo)+', '+sign(cmp.hi)+']。共 '+cmp.wins+' 次更高、'+cmp.losses+' 次更低、'+cmp.ties+' 次相同。';
+table('sampling',['分组','访问状态','本轮选取','停止后','后期','累计池','每期后期样本'],d.collection.map(r=>[r.group,r.states,r.group[0]==='W'?'复用 '+r.corpus:r.labels,r.after_stop,r.late,r.total_pool,r.mean_late_trained.toFixed(1)]));
+const sel=$('round'), slider=$('epoch');
+tags.forEach(t=>sel.add(new Option(groupName(t),t)));
+sel.value=seed;
+let mode='quality';
+$('fit').hidden=!d.teacher_fit.length;
+const green='#08745c',orange='#c17430',blue='#4273ad';
+function chart(){
+ const tag=sel.value, raw=d.runs[tag], decision=d.by_round.find(r=>r.group===tag);
+ const i=Number(slider.value)-1;
+ const q=mode==='quality';
+ const other=d.teacher_fit.filter(t=>t.group===tag);
+ const lines=q?[['验证集最终文件',green,raw.map(r=>r.val_db)],['试编码回退前',orange,raw.map(r=>r.unprotected_db)]]:[['验证集',green,other.map(r=>r.nll80)],['训练集',blue,other.map(r=>r.train)]];
+ const w=Math.max(240,$('plot').clientWidth),h=248,pad=42,xx=j=>pad+(w-pad-17)*j/29;
+ const flat=lines.flatMap(v=>v[2]), min=Math.floor(Math.min(...flat)*10-0.2)/10,max=Math.ceil(Math.max(...flat)*10+0.2)/10;
+ const yy=v=>15+195*(max-v)/(max-min);
+ let s='<svg width="'+w+'" height="'+h+'" role="img" aria-label="30 个 epoch 的验证曲线">';
+ const line=(x1,y1,x2,y2,c)=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+c+'"/>';
+ const text=(x,y,label,anchor)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" font-size="11" fill="#52645f">'+label+'</text>';
+ for(let n=0;n<=4;n++){let v=min+n*(max-min)/4;s+=line(pad,yy(v),w-12,yy(v),'#dbe6df')+text(pad-7,yy(v)+4,v.toFixed(2),'end')}
+ for(let v of [1,5,10,15,20,25,30])s+=text(xx(v-1),232,v,'middle');
+ s+=line(xx(i),10,xx(i),213,'#69837a');
+ for(let [name,c,z] of [...lines].reverse()){
+  s+='<polyline fill="none" stroke="'+c+'" stroke-width="2" stroke-linejoin="round" points="'+z.map((v,j)=>xx(j)+','+yy(v)).join(' ')+'"/>';
+  s+='<circle cx="'+xx(i)+'" cy="'+yy(z[i])+'" r="5" fill="'+c+'" stroke="white" stroke-width="2"/>';
+ }
+ $('plot').innerHTML=s+'</svg>';
+ $('legend').innerHTML=lines.map(([name,c,z])=>'<span><i style="background:'+c+'"></i>'+name+'</span>').join('');
+ $('number').textContent=String(i+1)+' / 30';
+ const row=raw[i];
+ $('point').textContent=q?'最终 '+sign(row.val_db)+' dB，试编码 '+sign(row.unprotected_db)+' dB，回退 '+row.fallback+' 张，平均实际修改 '+row.edits.toFixed(2)+' 次。':'下一步负对数似然，验证集 '+other[i].nll80.toFixed(4)+'，混合训练集 '+other[i].train.toFixed(4)+'。验证集采用固定教师路径，训练集还含学生状态。';
+ $('note').textContent='验证最高分为第 '+decision.best_epoch+' 个 epoch。第三种口径取连续 5 个验证增益均值最高的中间权重，本轮为第 '+decision.stable_epoch+' 个。模仿损失只用于分析。';
+ $('quality').setAttribute('aria-pressed',q);$('fit').setAttribute('aria-pressed',!q);
+}
+function choose(){slider.value=d.by_round.find(v=>v.group===sel.value).best_epoch;chart()}
+sel.onchange=choose;slider.oninput=chart;window.addEventListener('resize',chart);
+$('quality').onclick=()=>{mode='quality';chart()};$('fit').onclick=()=>{mode='fit';chart()};
+$('plot').onclick=event=>{let x=event.clientX-$('plot').getBoundingClientRect().left;slider.value=1+Math.round(29*(x-42)/($('plot').clientWidth-59));chart()};
+choose();
+if(d.likelihood_vs_quality.length){
+ table('fitTable',['组','损失最低期','该期验证增益','质量最高期','该期验证增益','相邻期差值绝对值中位数'],d.likelihood_vs_quality.map(t=>[t.group,t.minimum_nll_epoch,sign(t.val_gain_at_min_nll),t.highest_gain_epoch,sign(t.peak),t.typical_step.toFixed(3)]));
+}else $('fitNotes').hidden=true;
+if(d.stopping_targets.length){
+ const picks=d.stopping_targets.filter(t=>t.epoch===d.by_round.find(v=>v.group===t.group).best_epoch);
+ table('stoppingTable',['组','基础步数','目标步数','预测步数','绝对误差','立即停 目标 / 预测','至少 16 步 目标 / 预测'],picks.map(t=>[t.group,t.base_mean.toFixed(2),t.target_mean.toFixed(2),t.head_mean.toFixed(2),t.mean_absolute_gap.toFixed(2),t.zero_target+' / '+t.zero_prediction,t.target_16plus+' / '+t.prediction_16plus]));
+}else $('stopLearning').hidden=true;
+if(d.same_start.length){
+ let all=[...new Set(d.same_start.map(r=>r.model))];
+ table('later',['策略','已改 4 次','已改 8 次','已改 16 次','已改 24 次'],all.map(t=>[t,...[4,8,16,24].map(n=>sign(d.same_start.find(r=>r.model===t&&r.prefix===n).increment_db))]));
+}else $('tail').hidden=true;
+if(d.stop_offsets.length){
+ const all=[...new Set(d.stop_offsets.map(t=>t.model))];
+ const stop=(t,n)=>d.stop_offsets.find(r=>r.model===t&&r.offset===n);
+ table('ownStopTable',['策略','提前 4 步','正常停止','延后 4 步','延后减正常','回退张数变化'],all.map(t=>[t,...[-4,0,4].map(n=>sign(stop(t,n).gain_db)),sign(stop(t,4).vs_stop_db),sign(stop(t,4).fallback-stop(t,0).fallback,0)]));
+}else $('ownStop').hidden=true;
+if(d.action_locations.length){
+ const actions=d.action_locations.filter(t=>t.mode==='attempted'||t.mode==='demonstrations');
+ const pct=x=>x==null?'—':(100*x).toFixed(1)+'%';
+ table('locTable',['策略','总动作','核心','邻域','更远处','更远处估计节码','与 G32 重合'], actions.map(t=>[t.model,t.edits,t.core,t.halo,t.outer,t.outer_cheaper,t.model==='G32'?'—':pct(t.same_signed_share)]));
+}else $('locations').hidden=true;
+if(d.training_grpo.length&&d.chosen){
+ let b=d.chosen,opts=d.rules[b.trial].options;
+ $('training').textContent='强化学习的验证选点来自试验 '+b.trial+' 第 '+b.block+' 个保存点。该设置每图采样 '+opts.group+' 条轨迹，每批更新 '+opts.passes+' 遍。测试按贪心策略逐步修改。';
+ const reward=d.rules[b.trial].reward;
+ $('terms').textContent='入选试验的过程优势占 '+Math.round(100*reward.process)+'%，终点优势占 '+Math.round(100*(1-reward.process))+'%，折扣为 '+reward.discount+'。目标项按真值区 '+Math.round(reward.gt*100)+'%、检测加权区 '+Math.round((1-reward.gt)*100)+'% 计分。背景 PSNR 降幅超出 '+reward.allowance+' dB 的部分乘 '+reward.background+' 扣分。每步成本 '+reward.edit+'，估计码长的每比特系数 '+reward.rate+'。';
+ let ts=[...new Set(d.training_grpo.map(v=>v.trial))];
+ if(d.modules.length){
+  const names={seed:'模仿起点',base_changed:'只替换基础网络',head_changed:'只替换额外头',updated:'两部分用 GRPO 权重'};
+  table('moduleTable',['组合','验证增益','相对种子变化','停止步数变化的图','回退'],d.modules.map(v=>[names[v.combination],sign(v.gain_db),sign(v.vs_seed_db),v.changed_lengths,v.fallback]));
+ }else $('moduleBox').hidden=true;
+ if(d.grpo_exploration.length){
+  table('exploreTable',['试验','轨迹 / 组','不同首步 / 组','不同终点 / 组','整组首步相同','整组终点回报相同'],d.grpo_exploration.map(v=>[v.trial,v.group,v.distinct_first_per_group.toFixed(2),v.distinct_final_per_group.toFixed(2),(100*v.single_first_fraction).toFixed(1)+'%',(100*v.identical_return_fraction).toFixed(1)+'%']));
+ }else $('rlExplore').hidden=true;
+ table('rlView',['试验','保存点','采样轨迹','修改次数','验证峰值','最后验证'],ts.map(t=>{let v=d.training_grpo.filter(j=>j.trial===t);return [t,v.length,v.reduce((s,r)=>s+r.paths,0),v.reduce((s,r)=>s+r.edits,0),sign(Math.max(...v.map(y=>y.validation_db))),sign(v[v.length-1].validation_db)]}));
+}else $('reinforce').hidden=true;
+</script>
+</html>

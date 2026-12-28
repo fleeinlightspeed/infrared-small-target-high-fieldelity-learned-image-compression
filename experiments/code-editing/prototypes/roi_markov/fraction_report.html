@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FTIC-L · 六轮 DAgger 与学习停止</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f5;color:#142d34;font:15px/1.65 "Noto Sans CJK SC","Microsoft YaHei",sans-serif}main{max-width:1100px;margin:auto;padding:30px 32px 48px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,4vw,38px);line-height:1.4;letter-spacing:-1px;margin:16px 0 10px}h2{font-size:23px;line-height:1.5}h3{font-size:17px}p{max-width:920px;color:#3c5860}
+.top,.line,.filters,.legend{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.top{padding-bottom:13px;border-bottom:1px solid #adc4c2;color:#176762;font-weight:700;font-size:13px;letter-spacing:1px}
+section{margin-top:26px}.panel{background:white;border:1px solid #d4e1e1;border-radius:12px;padding:20px 22px}
+.filters{justify-content:flex-start;gap:10px}select{padding:7px 12px;background:#fff;font:inherit;border:1px solid #adbfbe;border-radius:7px;color:#173e44}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #d9e5e3;border-bottom:1px solid #d9e5e3;padding:20px 0;margin:18px 0;gap:12px}.stat+.stat{border-left:1px solid #d9e5e3;padding-left:20px}
+strong,.num{font-weight:700;font-variant-numeric:tabular-nums}strong{display:block;color:#076d62;font-size:clamp(20px,3.4vw,33px);line-height:1.55}
+small,.note{font:inherit;font-size:13px;color:#537078}.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}
+th,td{padding:9px 12px;border-bottom:1px solid #e1ebea}th{font-size:13px;color:#48656d;font-weight:500}tr.best{background:#e5f6f1;color:#005e53;font-weight:700}td:first-child,th:first-child{text-align:left}
+.tag{background:#e4f3ef;color:#00675d;border-radius:5px;padding:2px 8px}.note{margin-top:12px}
+.plot{width:100%;overflow:auto;margin:10px 0 2px}svg{display:block;width:100%;min-width:600px;font-size:14px;font-family:inherit}
+.legend{justify-content:flex-start;gap:16px;font-size:14px;margin-top:10px}.key{display:inline-flex;align-items:center;gap:6px}.key::before{content:'';display:inline-block;width:17px;height:3px;border-radius:3px;background:var(--color)}
+.insight{border-left:3px solid #13877c;background:#eef7f4;padding:11px 16px;margin:14px 0 0}
+.sub{margin-top:18px}.diag{background:#f5f8fa;color:#3a5563}.key{line-height:1.35}.negative{color:#9d461e}
+.panel+.panel{margin-top:15px}.call{font-size:14px;margin-bottom:10px}details{padding:12px 0}summary{cursor:pointer;font-weight:700;color:#116e65}li{margin:6px 0;color:#3b565e}footer{font-size:12px;color:#526e73;margin-top:20px;overflow-wrap:anywhere}
+@media(max-width:700px){main{padding:20px 14px}h2{font-size:20px}.grid{grid-template-columns:1fr;gap:10px}.stat+.stat{padding:10px 0 0;border-left:none;border-top:1px solid #e5edec}.stat strong{font-size:26px}.panel{padding:14px 12px}select{font-size:14px;max-width:100%}.filters{gap:6px}td,th{padding:7px 10px}.plot:after{content:'可横向滑动图表';font-size:12px;color:#537078}.top{font-size:12px}.note{font-size:13px}}
+@media print{body{background:white}main{padding:0}.panel{break-inside:avoid}.filters{display:none}td,th{padding:6px}.wrap,.plot{overflow:visible}svg{min-width:0}}
+</style>
+<main>
+<div class="top"><span>FTIC-L　/　红外小目标压缩</span><span>G32 模仿学习　·　2026.12.28</span></div>
+<h1>六轮 DAgger 与学习停止</h1>
+<p id="headline"></p>
+<section class="panel">
+<div class="line"><h2>实际交付的压缩结果</h2><div class="filters">
+<select id="split" aria-label="评测集合"></select><select id="steps" aria-label="推理步数上限"></select>
+</div></div>
+<div class="grid" aria-live="polite">
+<div class="stat">主模型相对 FTIC-L<strong id="gain"></strong><small id="range"></small></div>
+<div class="stat">主模型相对上一版 P<strong id="delta"></strong><small id="relative"></small></div>
+<div class="stat">总字节变化，相对 FTIC-L<strong id="bytes"></strong><small id="guard"></small></div>
+</div>
+<div class="wrap"><table><thead><tr><th>模型</th><th>目标 PSNR</th><th>较 L 提升</th><th>背景变化</th><th>平均修改</th><th>改善 / 持平 / 下降</th><th>超长回退</th></tr></thead><tbody id="comparison"></tbody></table></div>
+<p id="observed" class="insight"></p>
+<p class="note">单位为 dB，平均修改按试编码前的实际步数统计。各方案先确定文件，再解码并使用标注评分。95% 区间来自 10,000 次逐图配对重采样，仅描述当前样本和权重下的波动。</p>
+</section>
+<section class="panel">
+<div class="line"><h2>从第几次修改开始掉分？</h2><select aria-label="与旧版比较的轮次" id="traceModel"></select></div>
+<p class="note">独立诊断只用 64 张开发留出图。给两个策略的预算都设为 32，暂时忽略停止信号，按横轴指定的实际次数修改。每条路径确定后才重建评分。图中纵轴是相对 L 的目标 PSNR 增益，单位 dB，尚未做文件长度检查。</p>
+<div class="legend"><span class="key" style="--color:#13796c">上一版 P</span><span class="key" id="traceName" style="--color:#a05c13"></span><span class="note" style="margin:0">横轴为已经完成的修改次数</span></div>
+<div class="plot" id="traces"></div>
+<p class="insight" id="matched" aria-live="polite"></p>
+<h3 class="sub">从同一个潜变量状态接手</h3>
+<p class="call">固定前几次修改，分别由旧版和第五轮继续改到第 8 次。两版从相同的当前整数开始，表中为相对 L 的目标增益。所有结果都在停止和文件长度检查之前测量。</p>
+<div class="wrap"><table><thead><tr><th>已有修改来自</th><th>接手时</th><th>旧版接手</th><th>第五轮接手</th><th>第五轮减旧版</th><th>95% 区间</th></tr></thead><tbody id="switching"></tbody></table></div>
+<p id="takeaway" class="insight diag"></p>
+<details><summary>比较相同修改次数下的动作</summary>
+<div class="wrap"><table><thead><tr><th>实际修改次数</th><th>上一版 P</th><th id="traceCol"></th><th>差值</th><th>95% 区间</th></tr></thead><tbody id="traceTable"></tbody></table></div>
+<p class="note">这里的第 8 次修改，和上方可选的“上限 8 步”不同。预算本身是网络输入，上限为 8 时还允许提前停下。强制执行相同步数仅用于研究动作质量。</p>
+</details>
+<details><summary>交换停止头，观察动作网络和停止头各自的影响</summary>
+<div class="wrap"><table><thead><tr><th>动作网络</th><th>旧停止头</th><th>第五轮停止头</th><th>第六轮停止头</th></tr></thead><tbody id="heads"></tbody></table></div>
+<p class="note">每行使用同一套动作参数，替换学习停止头及其标准化参数。各组合自行停止，按实际编码字节数回退。对角线为原始模型。交叉组合仅作分析，没有根据结果更改主模型或追加测试。</p>
+</details>
+<details><summary>固定每张图的修改次数，多训练 18 个周期有帮助吗？</summary>
+<div class="wrap"><table><thead><tr><th>轮次</th><th>第 12 周期</th><th>第 30 周期</th><th>差值</th><th>95% 区间</th></tr></thead><tbody id="longer"></tbody></table></div>
+<p class="note">所有动作网络都按上一版 P 在每张图的实际修改次数运行，不使用停止头或文件回退。这里比较同一条 30 周期训练曲线的两个检查点。三轮差值的区间均跨过零，无法断言训练时间是退步的原因。</p>
+</details>
+</section>
+<section class="panel">
+<div class="line"><h2>验证集上的训练变化</h2><span class="tag" id="pick"></span></div>
+<div class="legend"><span class="key" style="--color:#13796c">验证 32 步</span><span class="key" style="--color:#a05c13">验证 8 步</span><span class="key" style="--color:#5267ac">开发留出 32 步</span><span class="note" style="margin:0">纵轴为相对 L 的目标 PSNR 增益</span></div>
+<div class="plot" id="chart"></div>
+<p id="valSpread" class="call"></p>
+<p id="subsets" class="call"></p>
+<div class="wrap"><table><thead><tr><th>版本</th><th>8 步增益</th><th>32 步增益</th><th>实际修改次数</th><th>文件变化</th><th>动作选用周期</th><th>停止选用周期</th></tr></thead><tbody id="valtab"></tbody></table></div>
+<p class="note">每个预算均从初始整数独立运行，允许提前停止。每轮先用验证损失选动作权重和停止头，再用 32 步验证增益从六轮中选一个主模型。开发留出图和历史测试图均未参与本轮选权重。64 张开发留出图上另补充了所有轮次的 8 步和 32 步对照。</p>
+<details open><summary>每轮训练了多少步</summary>
+<div class="wrap"><table><thead><tr><th>轮次</th><th>动作每周期</th><th>动作总步数</th><th>停止 60 周期</th><th>本轮更新总数</th><th>累计更新</th></tr></thead><tbody id="trainingsteps"></tbody></table></div>
+<p class="note">每次更新参数计一步。前三轮每轮 12 个动作周期，后三轮每轮 30 个。动作网络按图片和状态分组，每批最多 24 组，每组最多 4 个状态。停止头每批最多 64 张图，每个周期更新 9 次。各轮跑完全部周期，再把验证损失最低的检查点用于下一轮。</p>
+</details>
+<details><summary>第 12 个周期和第 30 个周期，哪个更接近 G32？</summary>
+<div class="wrap"><table><thead><tr><th>轮次</th><th>训练前</th><th>第 12 周期</th><th>第 30 周期</th><th>入选周期</th><th>入选损失</th></tr></thead><tbody id="losses"></tbody></table></div>
+<p class="note">按同一批验证图上的原始 G32 示范计算负对数似然。越低表示对教师动作和停止标签的拟合越好。这个损失与实际压缩画质分开评估。</p>
+</details>
+</section>
+<section class="panel">
+<h2>学生访问了哪些状态</h2>
+<p class="call" id="population"></p>
+<div class="wrap"><table><thead><tr><th>轮次</th><th>访问数</th><th>抽中数</th><th>新增状态</th><th>与此前重复</th><th>累计不同状态</th><th>每周期样本</th><th>学生样本占比</th></tr></thead><tbody id="agg"></tbody></table></div>
+<p id="coverage" class="insight"></p>
+<p class="note">每图计算一次带停止头的自主推理。总体包含初始决策和主动停止。到达步数上限后没有额外决策。每轮从总体中随机抽取 30%，四舍五入到整数。同一张图的当前整数潜变量完全相同时视为重复，训练时保留访问频次。</p>
+</section>
+<section class="panel">
+<h2>抽到的状态偏离了教师轨迹吗？</h2>
+<p class="call" id="shift"></p>
+<div class="wrap"><table><thead><tr><th>轮次</th><th>初始状态</th><th>同一步数且相同</th><th>同一步数但不同</th><th>超过教师终点</th><th>可比较状态的偏离比例</th></tr></thead><tbody id="drift"></tbody></table></div>
+<p class="note">先抽样，后比较。相同图像、相同修改次数下，每个位置和通道修改后的整数都相同，才算同一状态。动作顺序不影响比较。比例只统计双方都到达的非初始状态。偏离描述潜变量差异，不直接代表图像质量下降。</p>
+<details><summary>看第几次修改后开始偏离</summary>
+<div class="wrap"><table><thead><tr><th>已执行修改次数</th><th>双方都达到</th><th>状态完全相同</th><th>状态不同</th><th>平均修改重合比例</th></tr></thead><tbody id="depth"></tbody></table></div>
+<p class="note">按全部自主轨迹统计，逐轮重复出现的图像均计入。同一空间位置、通道和正负方向完全一致才计为重合。即使只差一次修改，整个整数潜变量也已不同。</p>
+</details>
+</section>
+<section class="panel">
+<h2>停止与模仿的诊断</h2>
+<p class="call">固定上次实验中 112 个偏离教师轨迹的验证状态，比较动作网络对 G32 首选动作的负对数似然。数值越低，模型给教师动作的概率通常越高。此项不决定模型取舍。</p>
+<div class="wrap"><table><thead><tr><th>版本</th><th>全部 112 个状态</th><th>已改 1–15 次</th><th>已改 16–31 次</th><th>首选动作一致</th><th>停止步数平均绝对误差</th></tr></thead><tbody id="diagnostic"></tbody></table></div>
+<p class="note">停止误差来自验证图的自主路径，以训练时 G32 的阶段选择规则生成的步数为参考。它衡量逐图误差，和上方固定状态上的动作预测分开计算。</p>
+<details><summary>训练和评测口径</summary>
+<ul>
+<li>每轮使用上一版带学习停止头的模型采样。冻结的 G32 在抽中的状态上重新给下一步打分。每个周期使用全部 10,597 个原始修改动作和 247 个原始停止标签，再加上累计抽样记录。前三轮各训练 12 个动作周期，从第四轮起各训练 30 个周期。</li>
+<li>动作网络继承前一轮入选的权重。六轮训练开始前的 1,995 个参数和 512,000 个固定卷积系数均已逐项核对。AdamW 每轮重置，初始学习率为 0.0012。单独的停止头每轮用相同种子 1729 重新初始化。</li>
+<li>冻结动作网络后，在训练路径的 11 个检查点解码，沿用原规则生成标签。重新训练 273 参数的停止头 60 个周期。推理时每一步读取当前整数，不调用教师或图像重建网络。</li>
+<li>以标注目标像素的总平方误差计算 PSNR。只发送标准 FLX1，超潜变量不变。试编码文件比原始 L 大时回退 L，不发送动作、目标掩码或残差。</li>
+<li>原有 663 张训练图分为 583 张拟合图、16 张验证图和 64 张开发留出图。拟合图中 563 张有通过验收的 G32 示范。历史测试集另外包含 664 张图，在本项目中使用过。另列剔除早期参与探索的前 32 张后剩余的 632 张。后者是子集，不能与 664 张合并计数。</li>
+<li>本次增加的是同一批训练图的访问状态。各轮的数据分布、训练时长、停止标签也有差异，单条训练轨迹无法单独估计 30% 抽样比例的因果贡献。上述对照均在主模型冻结后追加，区间未经多重比较校正。</li>
+</ul>
+</details>
+</section>
+<footer id="footer"></footer>
+</main>
+<script>
+const data=__EVIDENCE__;
+const $=id=>document.getElementById(id),num=x=>Number(x).toLocaleString('en-US'),f=(x,k=3)=>(+x).toFixed(k),s=(x,k=3)=>(x>0?'+':'')+f(x,k);
+const {main,train,scores,probe}=data, labels={test:'历史测试 · 664 张',test632:'历史测试子集 · 632 张',hold:'开发留出 · 64 张',val:'验证 · 16 张'};
+const tag=t=>t==='P'?'上一版 P':'第 '+Number(t.slice(1))+' 轮';
+const title=t=>tag(t)+(t===main?' · 主模型':'');
+const row=(id,a,chosen=false)=>{let tr=document.createElement('tr');if(chosen)tr.className='best';for(let v of a){let td=document.createElement('td');td.textContent=v;tr.appendChild(td)}$(id).appendChild(tr)};
+const by=(split,t,k)=>scores.find(r=>r.split===split&&r.model===t&&r.cap===k);
+const names=['P',...train.map(r=>r.model)];
+$('headline').textContent='从上一版 P 继续训练，每轮随机抽取学生访问状态的 30% 交给 G32 标注。主模型为'+tag(main)+'，允许提前停止。';
+$('pick').textContent=tag(main)+'在 32 步验证中入选';
+for(let [k,v] of Object.entries(labels)) if(scores.some(r=>r.split===k))$('split').add(new Option(v,k));
+const ci=(a,b)=>'95% 区间 ['+s(a)+', '+s(b)+']';
+function select(){
+ const split=$('split').value,k=+$('steps').value,records=scores.filter(r=>r.split===split&&r.cap===k),m=by(split,main,k),p=by(split,'P',k);
+ $('gain').textContent=s(m.gain_db)+' dB';$('range').textContent=ci(m.ci_lo,m.ci_hi);
+ $('delta').textContent=s(m.change_vs_P)+' dB';$('relative').textContent=ci(m.paired_lo,m.paired_hi);
+ $('delta').classList.toggle('negative',m.change_vs_P<0);
+ $('bytes').textContent=(m.byte_delta>0?'+':'')+num(m.byte_delta)+' B';$('guard').textContent=num(m.baseline_bytes)+' → '+num(m.bytes)+' B，超长 '+m.larger_than_L+' 张';
+ $('comparison').replaceChildren();row('comparison',['原始 L',f(m.baseline_db),'—','—','—','—','—']);
+ for(let r of records) row('comparison',[title(r.model),f(r.target_db),s(r.gain_db),s(r.bg_db,4),f(r.avg_attempted,2),[r.improved,r.same,r.worse].join(' / '),r.fallback],r.model===main);
+ $('observed').textContent='在 '+m.images+' 张图上，主模型的试编码增益为 '+s(m.trial_db)+' dB，经过文件长度检查后为 '+s(m.gain_db)+' dB。相比上一版 P，有 '+m.improved_vs_P+' 张改善、'+m.same_vs_P+' 张持平、'+m.worse_vs_P+' 张下降。';
+}
+function options(){
+ const k=+$('steps').value||32;
+ const a=[...new Set(scores.filter(r=>r.split===$('split').value).map(r=>r.cap))].sort((a,b)=>a-b);
+ $('steps').replaceChildren();for(let n of a)$('steps').add(new Option('上限 '+n+' 步',n));
+ $('steps').value=a.includes(k)?k:32;select();
+}
+$('split').onchange=options;$('steps').onchange=select;options();
+const pairs=names.map(t=>[by('val',t,32).gain_db,by('val',t,8).gain_db,by('hold',t,32).gain_db]);
+const focus=data.image_sensitivity.find(r=>r.model===main&&r.split==='val');
+$('valSpread').textContent='16 张验证图中，目标误差最大的 5 张占原始 L 总目标平方误差的 '+f(100*focus.top5_L_sse_share,1)+'%。每次去掉一张图重新汇总，第五轮的增益在 '+s(focus.minimum)+' 至 '+s(focus.maximum)+' dB 之间。';
+let smallSample=data.subset_stability.find(r=>r.model===main&&r.subset===16);
+$('subsets').textContent='固定模型和全部测试结果，仅从 664 张中每次随机取 16 张做同图统计，重复 '+num(smallSample.draws)+' 次。有 '+f(100*smallSample.positive/smallSample.draws,1)+'% 的小样本显示第五轮超过 P，尽管完整测试集上差值为 '+s(smallSample.full)+' dB。';
+let hi=Math.ceil(10*(Math.max(0,...pairs.flat())+.055))/10,lo=Math.floor(10*(Math.min(0,...pairs.flat())-.055))/10;
+const y=v=>19+198*(hi-v)/(hi-lo),x=i=>70+795*i/(names.length-1);
+let svg='<svg viewBox="0 0 928 266" role="img" aria-label="两种步数上限的验证增益变化，明细见下表">';
+svg+='<rect x="'+(x(names.indexOf(main))-34)+'" y="8" width="68" height="215" fill="#e5f6f1" rx="6"/>';
+for(let i=0;i<=Math.round((hi-lo)*10);i++){let v=lo+i/10;if(hi-lo>1.25&&Math.round(v*10)%2)continue;
+ svg+='<line x1="52" x2="905" y1="'+y(v)+'" y2="'+y(v)+'" stroke="'+(Math.abs(v)<.0001?'#526e73':'#dde7e6')+'"/><text x="43" y="'+(y(v)+5)+'" text-anchor="end" fill="#546970">'+f(Math.abs(v)<.0001?0:v,1)+'</text>'}
+for(let j of [1,0,2]){
+ let color=['#13796c','#a05c13','#5267ac'][j];
+ svg+='<polyline points="'+pairs.map((p,i)=>x(i)+','+y(p[j])).join(' ')+'" fill="none" stroke="'+color+'" stroke-width="3" stroke-linejoin="round"/>';
+ for(let [i,p] of pairs.entries()){svg+='<circle cx="'+x(i)+'" cy="'+y(p[j])+'" r="5.5" fill="'+color+'" stroke="white" stroke-width="1.6"><title>'+tag(names[i])+'，'+(j===2?'开发留出':'验证')+(j===1?8:32)+' 步，'+s(p[j])+' dB</title></circle>'}
+}
+for(let [i,t] of names.entries()){
+ svg+='<text x="'+x(i)+'" y="248" fill="#314e54" text-anchor="middle">'+tag(t)+'</text>';
+ let r=by('val',t,32),tr=train[i-1],dg=k=>probe.find(z=>z.model===t&&z.region===k);
+ row('valtab',[title(t),s(pairs[i][1]),s(pairs[i][0]),f(r.avg_attempted,2),s(r.byte_delta,0)+' B',tr?tr.used_action_epoch+' / '+tr.action_epochs:'—',tr?tr.used_halt_epoch+' / 60':'—'],t===main);
+ row('diagnostic',[title(t),f(dg('all').nll),f(dg('steps1-15').nll),f(dg('steps16-31').nll),dg('all').exact+' / 112',f(tr?tr.stop_mae:data.parent_mae,2)+' 步'],t===main);
+}
+$('chart').innerHTML=svg+'</svg>';
+for(let t of names.slice(1))$('traceModel').add(new Option('比较'+title(t),t));
+$('traceModel').value=main;
+const shortCI=r=>'['+s(r.lo)+', '+s(r.hi)+']';
+function trace(){
+ let t=$('traceModel').value, ref=data.fixed_length.filter(r=>r.model==='P'),seq=data.fixed_length.filter(r=>r.model===t);
+ $('traceName').textContent=tag(t);$('traceCol').textContent=tag(t);
+ let a='<svg viewBox="0 0 928 284" role="img" aria-label="固定修改次数时的目标质量，明细可在下面展开">';
+ let tx=k=>64+k*51.5,ty=g=>236-178*g;
+ for(let j=0;j<=6;j++){
+  let yy=ty(j/5);
+  a+='<line x1="54" x2="905" y1="'+yy+'" y2="'+yy+'" stroke="'+(j?'#dae6e6':'#597277')+'"/><text x="43" y="'+(yy+5)+'" text-anchor="end" fill="#4b6368">'+f(j/5,1)+'</text>';
+ }
+ for(let k of [0,...seq.map(r=>r.forced_edits)])a+='<text x="'+tx(k)+'" y="261" text-anchor="middle" fill="#4b6368">'+k+'</text>';
+ for(let [j,series] of [ref,seq].entries()){
+  let c=j?'#a05c13':'#13796c';
+  a+='<polyline points="'+tx(0)+','+ty(0)+' '+series.map(r=>tx(r.forced_edits)+','+ty(r.raw_gain)).join(' ')+'" fill="none" stroke="'+c+'" stroke-linejoin="round" stroke-width="3"/>';
+  for(let r of series){
+   let px=tx(r.forced_edits),py=ty(r.raw_gain);
+   a+='<circle cx="'+px+'" cy="'+py+'" r="5.2" stroke="white" stroke-width="1.4" fill="'+c+'"><title>'+tag(r.model)+'，修改 '+r.forced_edits+' 次，'+s(r.raw_gain)+' dB</title></circle>';
+   if([8,16].includes(r.forced_edits))a+='<text text-anchor="middle" font-weight="700" x="'+px+'" y="'+(py+(j?24:-13))+'" fill="'+c+'">'+s(r.raw_gain)+'</text>';
+  }
+ }
+ $('traces').innerHTML=a+'</svg>';
+ let p=data.paired_lengths.find(r=>r.model===t);
+ $('matched').textContent='让'+tag(t)+'在每张图上都改到与旧版相同的次数，旧版得到 '+s(p.P_at_P)+' dB，'+tag(t)+'得到 '+s(p.new_at_P)+' dB。差值 '+s(p.action_at_P)+' dB，'+ci(p.action_at_P_lo,p.action_at_P_hi)+'。';
+ $('traceTable').replaceChildren();
+ for(let [i,r] of seq.entries())row('traceTable',[r.forced_edits,s(ref[i].raw_gain),s(r.raw_gain),s(r.relative_to_P),'['+s(r.paired_lo)+', '+s(r.paired_hi)+']'],r.forced_edits===8);
+}
+$('traceModel').onchange=trace;trace();
+for(let r of data.switch.filter(r=>r.end===8))row('switching',[tag(r.starting_policy)+' · '+r.after+' 次',s(r.at_start),s(r.P_gain),s(r.primary_gain),s(r.primary_vs_P),shortCI(r)],r.after===2);
+let q=data.switch.find(r=>r.after===2&&r.starting_policy===main&&r.end===8);
+$('takeaway').textContent='在第五轮完成两次修改后，由旧版接手再改六次，'+q.P_improves+' 张图的目标误差进一步下降。由第五轮自己继续，只有 '+q.primary_improves+' 张进一步改善。';
+for(let t of ['P',main,train.at(-1).model])row('heads',[tag(t),...data.stop_cross.filter(r=>r.actor===t).map(r=>s(r.guarded_gain))]);
+for(let r of data.epoch_length)row('longer',[tag(r.model),s(r.raw_epoch12),s(r.raw_epoch30),s(r.raw_change),shortCI(r)]);
+for(let r of train)row('agg',[tag(r.model),num(r.visited),num(r.selected),num(r.novel),num(r.repeats_this_round),num(r.unique),num(r.states_per_epoch),f(r.student_pct_per_epoch,1)+'%'],r.model===main);
+for(let r of train)row('trainingsteps',[tag(r.model),num(r.action_steps_per_epoch),num(r.action_steps),num(r.halt_steps),num(r.updates),num(r.cumulative_updates)],r.model===main);
+for(let r of train)row('losses',[tag(r.model),f(r.action_nll_0,4),f(r.action_nll_12,4),r.action_epochs===30?f(r.action_nll_last,4):'—',r.used_action_epoch,f(r.action_validation_nll,4)],r.model===main);
+let last=train.at(-1),late=train.reduce((a,r)=>a+r.after_step15,0);
+let d=0,eq=0,end=0,all=0,allD=0;
+for(let r of train){row('drift',[tag(r.model),num(r.initial),num(r.same_noninitial),num(r.different_shared),num(r.beyond_teacher),f(r.matched_step_off_path_pct,2)+'%'],r.model===main);d+=r.different_shared;eq+=r.same_noninitial;end+=r.beyond_teacher;all+=r.visited_shared;allD+=r.visited_different}
+$('shift').textContent='在双方都走到的非初始决策中，抽样前有 '+f(100*allD/all,2)+'% 偏离，抽样后有 '+f(100*d/(d+eq),2)+'% 偏离（'+num(d)+' / '+num(d+eq)+'）。另有 '+num(end)+' 条抽样记录出现在 G32 保留轨迹结束之后。';
+for(let r of data.overlap)row('depth',[r.edits,num(r.shared),num(r.identical),num(r.different),f(100*r.action_overlap,2)+'%']);
+$('population').textContent='固定 563 张训练图，累计访问 '+num(last.cumulative_visited)+' 个决策状态，抽取 '+num(last.aggregate)+' 条，去重后共 '+num(last.unique)+' 个。每个动作训练周期还包含 10,844 条原始示范。';
+let mix=data.mix_by_round.at(-1);
+$('coverage').textContent='已执行至少 16 次修改的抽样状态共有 '+num(late)+' 条，占全部抽样记录的 '+f(100*late/last.aggregate,2)+'%。这些后段状态在原始示范中占 '+f(100*mix.initial_late/mix.original,1)+'%，在第六轮混合训练中占 '+f(mix.combined_late_pct,1)+'%。';
+$('footer').textContent='建议保留主模型文件以复核实验。权重 SHA-256　'+train.find(r=>r.model===main).sha256;
+</script>
+</html>

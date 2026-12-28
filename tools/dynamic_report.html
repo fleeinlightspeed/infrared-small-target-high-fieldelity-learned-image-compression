@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'">
+<title>潜变量修正实验 · FTIC-L</title>
+<style>
+:root {--ink:#122c40;--text:#344e61;--soft:#587083;--rule:#d6e0e3;--paper:#fff;--mist:#f3f6f7;--green:#006f68;--sky:#2859a7;--rust:#a04c16;--red:#af4229;--active:var(--green)}
+* {box-sizing:border-box}html {scroll-padding-top:24px}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.72 "Inter","Helvetica Neue",Arial,"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}a{color:var(--green);text-underline-offset:4px}header,footer,main{width:min(1176px,92vw);margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;padding:23px 0 18px;border-bottom:1px solid var(--ink);gap:14px}
+mark {background:#e6f5f1;color:#004c49;padding:.12em .3em}header b{font-size:18px;letter-spacing:.025em}header b i{font-style:normal;font-weight:400;color:var(--soft);font-size:14px;margin-left:10px}
+nav{display:flex;flex-wrap:wrap;gap:8px 21px}nav a{color:var(--text);text-decoration:none;font-size:14px}nav a:hover{text-decoration:underline}h1,h2,h3,p,figure{margin:0}h1 span{display:inline-block}h1,h2,h3{letter-spacing:-.025em;line-height:1.28}h1{font-size:clamp(31px,4.1vw,54px);margin:12px 0 17px;text-wrap:balance}.kicker{text-wrap:balance}h2{font-size:clamp(24px,2.45vw,32px)}h3{font-size:20px;margin:25px 0 12px}
+p{color:var(--text);max-width:74em}p+p{margin-top:12px}
+small,.note,figcaption{font-size:14px;color:var(--soft);line-height:1.75}.note,figcaption{margin-top:10px}
+.hero{padding:45px 0 40px}section{padding:38px 0 42px;border-bottom:1px solid var(--rule)}
+.kicker {color:var(--green);font-size:13px;letter-spacing:.085em;font-weight:700} .intro{font-size:18px;max-width:950px}
+.bar,.line,.section-title{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 18px}
+.bar{margin:24px 0 12px}.line{justify-content:flex-start;margin:14px 0;gap:8px 14px}.section-title{margin-bottom:16px}
+.section-title span{font-size:.72em;letter-spacing:.02em;color:var(--green);margin-right:16px;vertical-align:.1em}
+button,select,input{font:inherit;accent-color:var(--green);color:var(--ink)}button,select{border:1px solid #b1c2cc;border-radius:6px;background:white;font-size:14px;min-height:38px;padding:6px 13px;cursor:pointer;font-weight:500}select{padding-right:24px}
+button:hover,select:hover{border-color:var(--green);color:var(--green);background:#f2f8f6}
+button[aria-pressed=true]{background:var(--active);color:#fff;border-color:var(--active)}:focus-visible{outline:3px solid #e3a236;outline-offset:3px}
+.choices{display:flex;flex-wrap:wrap;gap:6px}
+#mode button{font-size:15px;padding:7px 19px}#mode button strong{margin-right:7px}
+.metrics{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;border-block:1px solid var(--ink);padding:21px 0;margin-top:14px}
+.metric{padding:0 22px;border-left:1px solid var(--rule)}.metric:first-child{padding-left:0;border:0}.metric:last-child{padding-right:0}
+.metric label,.metric span{display:block;color:var(--soft);font-size:14px}
+.metric strong{display:inline-block;font-size:clamp(28px,3.15vw,42px);line-height:1.22;letter-spacing:-.04em;margin:6px 0 9px}
+.metric b{font-size:17px;margin-left:7px}.metric:first-child strong{color:var(--active)}
+.positive{color:var(--green)}.negative{color:var(--red)}.callout{padding:15px 19px;margin-top:18px;background:#eff7f5;border-left:3px solid var(--green);color:var(--ink)}.caution{background:#fcf5ee;border-color:var(--rust)}
+.two{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:36px;margin-top:20px}.half{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.two>*,.half>*{min-width:0}.two h3,.half h3{margin:0 0 12px}.two .half{grid-template-columns:1fr 1fr}
+.chart {width:100%;height:auto;display:block;overflow:visible}.plot{background:#fbfcfc;border:1px solid var(--rule);border-radius:7px;padding:13px 18px}
+#distribution{touch-action:pan-y}.key{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--soft)}
+.key i{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--green)}
+output{font-size:14px;color:var(--text)}
+#rank{width:100%;height:18px;margin:4px 0}#rankValue{display:block;min-height:26px}
+.strip{height:12px;overflow:hidden;border-radius:2px;display:flex;margin:17px 0 11px}.strip i{display:block}
+.scroll{max-width:100%;overflow:auto;margin-top:14px}table{font-variant-numeric:tabular-nums;width:100%;border-collapse:separate;border-spacing:0;font-size:14px;white-space:nowrap;line-height:1.52}td,th{text-align:right;padding:10px 11px;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--text);background:var(--mist);font-size:13px}td:first-child,th:first-child{text-align:left;padding-left:9px}td:first-child{font-weight:600}
+td.label,th.label{text-align:left}.chosen td{background:#e9f5f2;color:#004f4a}.muted td{background:#f6f7f8;color:var(--soft)}.scroll tbody tr:hover td{background:#eff5f9}
+summary{font-weight:600;cursor:pointer;color:var(--green);padding:15px 0;font-size:15px}details{border-top:1px solid var(--rule);margin-top:16px}details p{font-size:15px;margin-bottom:10px}
+.formula{font:italic 22px/1.7 Georgia,"Times New Roman",serif;color:var(--green);padding:6px 0;letter-spacing:.015em}
+.crops {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.crop canvas{display:block;width:100%;aspect-ratio:1;background:var(--mist);cursor:crosshair;image-rendering:pixelated}
+.crop .line{margin:0 0 7px;justify-content:space-between;font-size:15px}.crop .sub{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 10px;color:var(--soft);font-size:14px;padding-top:5px}.crop .sub span{white-space:nowrap}
+label{font-size:14px;cursor:pointer}input[type=checkbox]{vertical-align:middle;margin-right:5px}
+.detail{font-size:15px;margin:10px 0;color:var(--text)}.vscale{display:inline-block;width:130px;height:10px;vertical-align:middle;margin:0 8px;background:linear-gradient(90deg,#000,#fff);border:1px solid var(--rule)}
+#pixel{display:block;padding:11px 14px;background:var(--mist);border-radius:4px;min-height:45px;margin:10px 0 0}
+.piece{max-width:100%;overflow-x:auto;margin:18px 0 0}.piece img{display:block;width:100%;height:auto;min-width:808px}
+.small-link {font-size:14px} code{font-size:.94em;font-family:ui-monospace,Consolas,monospace;overflow-wrap:anywhere}ul{color:var(--text);margin:14px 0 0;padding-left:20px}li+li{margin-top:8px}
+footer{padding:20px 0 36px;color:var(--soft);font-size:13px;overflow-wrap:anywhere}
+[hidden]{display:none!important}.narrow{display:none}
+@media(max-width:800px){.narrow{display:inline}}
+@media(max-width:930px){header{flex-wrap:wrap}.metrics{grid-template-columns:1fr 1fr;row-gap:21px}.metric:nth-child(3){border:none;padding-left:0}.two,.half{grid-template-columns:1fr;gap:23px}.metric strong{font-size:34px}.crops{gap:9px}.crop .sub{font-size:12.5px;column-gap:7px}.piece img{min-width:820px}}
+@media(max-width:640px){header{padding:15px 0;gap:10px}header b i{font-size:12px}nav{gap:7px 15px}nav a{font-size:13px}.hero,section{padding:26px 0}body{font-size:15px}.intro{font-size:16px}.metric{padding:0 9px 0 13px}.metric strong{font-size:26px}.metric b{font-size:14px;margin-left:4px}.metric span,.metric label{font-size:12px}.line{gap:8px 10px}.plot{padding:12px}.crops{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px}#mode button{font-size:14px;padding:6px 10px}.section-title span{margin-right:10px}h3{font-size:18px}.section-title{margin-bottom:12px}.key{font-size:12px}.callout{font-size:14px}.scroll{border-right:1px solid var(--rule)}.scroll td:first-child,.scroll th:first-child{position:sticky;left:0;background:#f4f7f8}.note{font-size:13px}}
+@media print{body{font-size:11pt}main,header,footer{width:100%}nav,.actions,.small-link,button:not([aria-pressed=true]),#rank{display:none}.hero,section{padding:16px 0}h1{font-size:26pt}h2{font-size:18pt}.metrics{grid-template-columns:repeat(4,1fr)}.metric strong{font-size:21px}.metric span{font-size:12px}.two,.half{display:block}.two>*{margin:12px 0}.scroll,.piece{overflow:visible}table{font-size:8pt}td,th{padding:5px 4px}tr,figure,.crops,.metrics,.plot,h2{break-inside:avoid}.piece img{min-width:0}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header id="top"><b>FTIC-L <i>红外小目标压缩研究</i></b><nav aria-label="跳转"><a href="#overview">主结果</a><a href="#images">样例</a><a href="#algorithm">方法</a><a href="#ablation">消融</a><a href="#rates">码率</a><a href="#cost">开销</a><a href="#checks">局限</a></nav></header>
+<main>
+<section class="hero" id="overview">
+<div class="kicker" id="scope"></div>
+<h1><span id="roundTitle">一次策略前向，</span><wbr><span>逐步修正潜变量</span></h1>
+<p class="intro" id="lede"></p>
+<div class="bar"><div class="choices" id="mode" aria-label="切换推理方案"></div><small>同一组权重 · 冻结 L 的解码器</small></div>
+<div class="metrics" id="hero" aria-live="polite"></div>
+<div class="two">
+<figure class="plot"><div class="bar" style="margin:0 0 5px"><b>逐图目标 PSNR 变化</b><div class="choices"><span class="key"><i id="upColor"></i>改善</span><span class="key"><i style="background:#af4229"></i>下降</span></div></div>
+<div id="distribution"></div><input id="rank" type="range" min="0" aria-label="查看按目标增益排序的图片"><output id="rankValue"></output>
+<figcaption>按增益从低到高排列。移动指针或拖动滑块，可查看单张图的字节和修正数。</figcaption></figure>
+<div><h3>改善和退化的分布</h3><div id="share"></div><p id="risk" class="note"></p><button id="csv" class="actions" style="margin-top:17px">下载逐图 CSV</button></div>
+</div>
+<p class="callout" id="guard"></p>
+<p class="note formal" id="againstPrior"></p>
+<details class="formal"><summary>交付文件和未采用的试码各占多少字节</summary>
+<div class="scroll" id="accounting"></div><p class="note" id="accountingNote"></p>
+<h3 id="byteName"></h3><div id="byteBefore" class="scroll"></div>
+<p class="note">上轮的 C16、C32 也能缩短部分图像。和它们比较时，即使总量更低，也会有个别文件变长。</p></details>
+<p class="note"><span class="narrow">窄屏上可左右滑动表格和横向图。 </span>主指标先合并所有真值目标像素的亮度平方误差，再计算 PSNR。95% 区间来自按原图配对的 5,000 次重采样。真值只用于训练和事后评价。全部图片与回退都计入。完整字节数包括帧头和超潜变量。</p>
+</section>
+<section id="images" class="formal">
+<div class="section-title"><h2><span>01</span>放大检查原图和真实解码</h2><small>48 × 48 亮度窗口 · 真实码流解码</small></div>
+<p>先按 S24 的逐图目标增益排序，再按固定分位点取样。前八个窗口对准每张图面积最大的目标，同面积取扫描顺序第一个。“含漏检”那张图的另一个目标在窗外。可从下拉框查看全部 18 个漏检实例。</p>
+<div class="line choices" id="caseTabs" aria-label="选择固定样例"></div>
+<div class="line"><label>漏检实例　<select id="missedFocus"><option value="">显示固定样例</option></select></label></div>
+<div class="bar"><b id="caseInfo"></b><div><label for="compare">第四列　</label><select id="compare"><option>R4</option><option>R2</option><option>C16</option></select></div></div>
+<div class="line"><label><select id="display" aria-label="显示模式"><option value="stretch">同步拉伸亮度</option><option value="raw">原始亮度</option><option value="error">绝对误差</option></select></label>
+<label><input id="gt" type="checkbox">真值轮廓</label><label><input id="pred" type="checkbox">预测轮廓</label><label><input id="box" type="checkbox">预测框</label></div>
+<div class="crops" id="crops"></div><output id="pixel" aria-live="polite"></output><div id="scale" class="note"></div>
+<details><summary>查看这个样例的 S24 选择过程</summary>
+<p>编码器先用一次策略前向生成候选打分系数，再依据状态选出一条路径。这里把已固定的路径离线逐步编码，显示每个前缀的真实贡献。推理时不执行这一整套试码。</p>
+<div id="traceSummary" class="detail"></div><div id="trace" class="scroll"></div>
+<p class="note">初始名次指在当步相同可行动作中，只用初始分数时所选动作的排名，含 STOP。最终保留的动作以绿色标示。正的真实比特差表示该前缀比 L 文件更长。</p></details>
+</section>
+<section id="algorithm">
+<div class="section-title"><h2><span>02</span>学生网络预测什么</h2><a class="small-link" id="diagram" download="FTIC-L-method-zh.svg">下载方法图</a></div>
+<p>一张 256 × 256 图像包含 81,920 个主潜变量整数。编码器先筛出 128 个有望改善预测区域的动作和 16 个节省比特的动作。每个动作确定一个坐标及加一或减一的方向，整条路径中该坐标至多改变一次。</p>
+<figure class="piece"><img id="methodImg" alt="S24 从预测掩码、候选生成、共享 MLP、序列决策到完整文件检查的流程"></figure>
+<div class="half" style="margin-top:22px"><div><h3>固定系数，更新动作分数</h3><p>每个候选有 28 维输入。共享网络输出一个截距和 16 个斜率，池化后另给 STOP 一个截距和 5 个斜率。模型估算每次修正对其他动作的影响。</p><div class="formula">sᵢ(t) = bᵢ + wᵢᵀ [vᵢ(t) − vᵢ(0)]</div><p id="ranks" class="formal"></p></div>
+<div><h3>参数与推理边界</h3><p>决策网络有 10,983 个参数，空间校准器有 11,287 个参数。模板、检测器和原始 FTIC-L 另计。S24 最多调用策略一次，最多执行 24 次轻量决策。R2 和 R4 在轮间重新观测，合计最多 32 步。</p><p>单轮有初始重建和至多一次终点质量检查。对满足条件的新整数最多再编码一次。最终交付一份标准文件，接收方无须掩码、额外残差或动作序列。</p></div></div>
+<details><summary>训练、过程奖励与选轮</summary>
+<p>仅使用 NUDT-SIRST 原训练划分。583 张拟合，64 张选择检查点，另 16 张验证。用逐步教师的导数初始化学生，再进行 12 轮交叉熵蒸馏和 14 轮过程 GRPO。主策略种子为 1729，分别选中第 11、7 轮。</p>
+<div id="learning" class="half" style="margin:14px 0"></div>
+<p>训练时每图 32 条轨迹，裁剪区间 [0.8, 1.2]，折扣为 0.9，不加 KL。过程奖励是质量、预计比特余额和步数代价所构成的势函数差。最后一次编辑再扣除超长风险。</p>
+<p>质量项为 0.7 倍真值目标增益和 0.3 倍预测区域加权增益之和。两者用初始平方误差处的线性近似。背景下降超过 0.015 dB 的部分乘以 12 作惩罚。比特余量为 3，每次修正扣 0.004。选轮分数是 16 步与 32 步下近似环境的风险调整增益均值。</p>
+<p>主策略训练观测来自通道校准器，部署换用空间校准器。开发图比较了匹配观测的重训版本、额外候选、终点真实试码和其他奖励。最终测试前固定所有条目。</p></details>
+</section>
+
+<section id="ablation">
+<div class="section-title"><h2><span>03</span>拆分策略、校准和步数的贡献</h2><label>比较基准　<select id="reference"></select></label></div>
+<p>主方法为 S24。比较相同校准和相同步数时，Teacher24 逐步调用教师，Static24 重训固定分数，Distill24 只蒸馏。Plain24 保留原通道校准器。S32、R2、R4 的总步数上限相同。</p>
+<div id="table" class="scroll"></div><p id="ablationNote" class="note"></p>
+<div class="formal"><p class="callout" id="causality"></p>
+<details open><summary>提升来自修改效果还是较少回退</summary>
+<div class="line"><label>与 S24 比较　<select id="adoptRef"></select></label><small>查看主结果后的补充分析</small></div>
+<p id="adoptText"></p><div id="adoptTable" class="scroll"></div>
+<p class="note">“交付修改”表示通过真实质量和字节检查，最终改写了至少一个整数。误差贡献为各组减少的目标平方误差占全部参照误差的百分比，四组可相加。正数有利于 S24。按最终状态分组只能描述这批文件，无法推断去掉检查后的效果。</p>
+</details>
+<details><summary>查看全套对照、三种子和前缀分析</summary>
+<div class="bar"><small>教师、蒸馏与静态学生的交付差异</small><a id="adoptLink" download="FTIC-L-adoption-zh.svg" class="small-link">下载分解图</a></div>
+<figure class="piece"><img alt="四组文件对总目标误差降幅的贡献" id="adoptImg"></figure>
+<div class="bar"><small>主要对照均以原始 L 为参照</small><a id="figLink" download="FTIC-L-gains-zh.svg" class="small-link">下载对照图</a></div>
+<figure class="piece"><img alt="原始 L 对照的目标增益区间、策略调用、修正数和编码毫秒" id="resultsImg"></figure>
+<p id="seeds"></p><p id="static"></p>
+<div class="bar"><small>固定每一步的可行动作，比较不同输入下的首选</small><a id="choicesLink" download="FTIC-L-choices-zh.svg" class="small-link">下载决策图</a></div>
+<figure class="piece"><img alt="每步改变首选动作的比例，以及抵达该步的样本数" id="choicesImg"></figure>
+<h3>既定路径还有多少余量</h3><p id="headroom"></p><div id="oracle" class="scroll"></div>
+<p id="originText"></p><div id="originTable" class="scroll"></div>
+<p class="note">两个事后选择都受真实文件大小和质量检查约束。逐前缀重建及编码开销很大，按真值选择还依赖未知标注。此表只解释当前路径的潜力，不能作为部署成绩。</p>
+</details>
+<details id="endpoint"><summary>补充实验　能否让策略学会选择停止位置</summary>
+<p>在看过主评测的前缀后，另用训练划分的 583 张拟合逻辑回归，预测修正通过质量和长度检查的概率。用这个概率乘以预计的误差降幅，从 S24 走过的路径里选一个终点。拟合与选点都不读取目标真值。</p>
+<p>以下仅比较训练划分内的 80 张开发图。低维模型使用两个码长特征，完整模型使用 18 个特征。最后一行逐步重建并试码，按实测的预测区域误差选择，开销不同。</p>
+<div id="endRows" class="scroll"></div><p id="endStatus" class="note"></p>
+<h3>概率准不准，交付有没有改善</h3><p id="gateSummary"></p>
+<div class="scroll" id="endGroups"></div>
+<p class="note">按两者最终是否采用修正分组。每行贡献等于该组减少的目标平方误差除以原 S24 在这 80 张上的总目标平方误差。正数表示改善，负数表示退化。</p>
+</details>
+<details><summary>相对上轮硬搜索和梯度策略</summary>
+<p>早期 Z16 使用梯度选候选，反复试解码。G32 依赖失真与码率反向传播。它们使用已存的 664 张逐图测量。交叉检查了原始 L、C16、C32 的文件和解码亮度摘要。耗时来自各次运行，列出供参考。</p>
+<div id="archive" class="scroll"></div><p id="archiveNote" class="note"></p></details></div>
+</section>
+<section class="formal" id="rates">
+<div class="section-title"><h2><span>04</span>更换量化步长与数据集</h2><a id="rateLink" download="FTIC-L-rates-zh.svg" class="small-link">下载码率图</a></div>
+<p>每一档都与相同步长下重新生成的 L 文件逐图比较。量化步长只改变主潜变量。各图精确的字节上限来自该档 L。</p>
+<figure class="piece"><img id="ratesImg" alt="六档量化下的实际码率、目标 PSNR 曲线和相对原始 L 的增益区间"></figure>
+<p class="note" id="rateStats"></p>
+<details><summary>为什么高码率处 L 的目标质量会回落</summary>
+<p>下表比较同一方法从步长 0.875 到 0.75 的变化。每张 L 文件都变大，全图误差下降，但 400 张的目标误差上升。删去任一张后，L 的目标增益仍为负。这能排除单张异常值主导的解释，不能直接确定算法内部的原因。</p>
+<div id="highRate" class="scroll"></div>
+</details>
+<details><summary>查看六档完整文件数据</summary><div id="rateRows" class="scroll"></div></details>
+<h3>用固定的 NUDT 检测器和同一组策略权重迁移</h3>
+<div id="external" class="scroll"></div><p class="note" id="transfer"></p>
+<details><summary>跨域增益和掩码重叠图</summary>
+<figure class="piece"><img alt="三个数据集的增益与交并比分组" id="transferImg"></figure>
+<a id="transferLink" class="small-link" download="FTIC-L-transfer-zh.svg">下载跨域图</a></details>
+</section>
+<section class="formal" id="cost">
+<div class="section-title"><h2><span>05</span>从原始 PNG 到完整文件</h2><small>单图 · RTX 4090 · CPU 运行 MSHNet</small></div>
+<p>每八张取一张，共 83 张。每个配置使用独立进程，先用另一张图预热。计时包含内存 PNG 解析、检测和生成文件。正式编码开销与后续独立解码核验分开列出。</p>
+<div id="timing" class="scroll"></div>
+<p id="costNote" class="callout"></p>
+<h3>连续编码时，进一步加速主干</h3>
+<p>单独进行同图配对计时。从上表中的上下文复用和策略图出发，再对编码侧分析、超先验、上下文与合成变换捕获 CUDA Graph。两种路径轮换先后顺序，均从内存中的 PNG 开始，包含检测。热身与解码核验另计。</p>
+<div id="transformTimes" class="scroll"></div>
+<p id="transformInfo" class="note"></p>
+<p id="verified" class="callout"></p>
+<details><summary>第一次运行与步数设置</summary>
+<div id="transformCold" class="scroll"></div><p class="note" id="parity"></p>
+<div id="transformMemory" class="scroll"></div>
+<p class="note">独立进程使用已打包的主干加速版。固定预算用 256 方图，单列首次运行，之后统计 83 张峰值。混合预算用两个尺寸交替请求所有步数，统计全程 68 次的峰值。单位 MiB。分配量指 PyTorch 张量和图缓冲区等，预留量还包括缓存分配器保留的空间，均不含驱动和其他进程。</p></details>
+<details><summary>减少策略计算能为完整编码节省多少时间</summary>
+<p>以下用正式测试的 664 张图逐图配对，给出普通执行时的结果，已缓存检测预测。耗时比按两组总耗时相除，大于 1 表示右侧方案更快。乘加比只统计决策网络的线性层和打分内积，未计响应校准、动作更新或主干编解码。区间是同次运行的图像重采样结果。</p>
+<div id="matched" class="scroll"></div><p class="note">前三行固定校准器和步数。Plain16 与 C16 使用旧校准，其余两对使用空间校准。后几行与上轮方法作实际对比，步数或校准器也有变化。</p></details>
+<details><summary>缓存预测、上下文复用和 CUDA Graph</summary><p>在 80 张开发图上轮换顺序，比较普通执行、只复用逐帧上下文、只用 CUDA Graph 与两者同时开启。每个方法的各版本逐字节相同。图捕获是一次性开销，已在首次调用中单独记录。</p>
+<div id="rotation" class="scroll"></div><p id="deploy" class="note"></p></details>
+</section>
+<section class="formal" id="checks">
+<div class="section-title"><h2><span>06</span>漏检、邻域误差与独立检测</h2><small>均基于最终文件</small></div>
+<p>将每个目标的像素均方误差按实例等权汇总，单列面积不超过 16 像素的目标，以及与预测核心没有任何重叠的实例。</p>
+<div id="groups" class="scroll"></div><p id="misses" class="note"></p>
+<details><summary>按编码前的预测掩码与标注的重叠程度分组</summary>
+<p>在真值非空的图中，按预测核心与标注的像素交并比划分。下表给出 S24 的结果。掩码质量和图像难度可以同时变化，组间差距不能单独归因于检测。</p>
+<div class="scroll" id="coverage"></div></details>
+<h3>是否影响目标周围的视觉连续性</h3>
+<p>对原图边界两侧相邻像素的亮度差，计算解码后的平均绝对偏差，越小越好。外环为真值目标以 7 × 7 窗口膨胀后扣除目标本身。DNANet 在解码后独立运行，不参与编码。</p>
+<div id="detector" class="scroll"></div><p id="detectNote" class="note"></p>
+<details open><summary>误差变化集中在预测框上吗</summary>
+<p>沿每段水平或竖直的跨边线段对齐取样，向内外各扩展 3 像素，只保留没有第二次穿过框线的线段。“邻近”指紧邻的一内一外两对，“周围”指两侧全部 6 对。各列是相对 L 的平均绝对误差变化，单位为灰度级。末两列的正值表示误差增量更集中于框线。</p>
+<figure class="piece"><img id="edgesImg" alt="实际框线及两侧三像素的对比误差变化和局部差值区间"></figure>
+<a id="edgesLink" class="small-link" download="FTIC-L-edges-zh.svg">下载边缘误差图</a>
+<div id="seamProfile" class="scroll"></div><p class="note" id="seamProfileInfo"></p></details>
+<h3>旧残差块所在的真实边界</h3>
+<p>用旧方案的码流还原每张图原先叠加残差的位置，固定这 15,665 对跨边相邻像素。平均绝对误差和均方根误差越小越好。“纯背景”仅取两侧均没有真值目标的像素对。最后一列将浮点重建取整至 8 位后重新计算。</p>
+<div class="scroll" id="seam"></div><p id="seamNote" class="note"></p>
+<p id="limit" class="callout caution"></p>
+<h3>适用范围</h3>
+<ul><li>NUDT-SIRST 测试集在此前项目中已经使用。当前方案和比较口径在本轮全量测试前锁定。应结合额外数据集判断泛化。</li>
+<li>目标 PSNR 衡量真值目标的亮度保真度。检测器 IoU、目标检出率和背景质量需要分开评价。区间反映按图片重采样的不确定性，未为大量探索性比较做多重校正。</li>
+<li>每图真实文件有长度上限，目标或背景质量没有逐图提升保证。重建经全图解码得到，没有目标块拼接，仍要检查边界变化。</li></ul>
+</section>
+</main>
+<footer><div class="bar" style="margin:0 0 7px"><b>FTIC-L　·　2026-12-27　·　离线报告</b><a href="#top">回到顶部 ↑</a></div>
+<div>评测清单 SHA-256　<code id="manifest"></code></div><div>主要来源为 results/dynamic-1227 中的 test、rates、timing、mechanism、endpoint、repeats 和跨数据集核查表。页面包含展示所需数据，无需联网。</div></footer>
+<script id="records" type="application/json">@@PAYLOAD@@</script>
+<script>
+'use strict';
+const $=k=>document.getElementById(k), D=JSON.parse($('records').textContent);
+const get=(k)=>D.stats[k],g=k=>D.gains[k],fmt=(v,n=2)=>v==null||!Number.isFinite(+v)?'—':Number(v).toFixed(n);
+const sg=(v,n=2)=>v==null?'—':(v>0?'+':'')+fmt(v,n), num=(v)=>Number(v).toLocaleString('en-US');
+const ci=(lo,hi,n=2)=>'['+sg(lo,n)+', '+sg(hi,n)+']',pct=(n,d)=>fmt(100*n/d,1)+'%';
+const C={L:'#52697a',S24:'#006f68',R2:'#2859a7',R4:'#a04c16'};
+const styles={S24:'单轮 24 步',R2:'两轮 32 步',R4:'四轮 32 步'};
+const causes={accepted:'采用新文件',quality:'质量回退',bytes:'超长回退',stop:'未修改'};
+const table=(heads,rows,labels=[])=>'<table><thead><tr>'+heads.map((s,i)=>'<th scope="col" class="'+(labels.includes(i)?'label':'')+'">'+s+'</th>').join('')+'</tr></thead><tbody>'+rows.map(([r,cls])=>'<tr class="'+(cls||'')+'">'+r.map((s,i)=>'<td class="'+(labels.includes(i)?'label':'')+'">'+s+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+function buttons(node,items,key,onClick){
+ const f=document.createDocumentFragment();
+ for(const [v,text] of Object.entries(items)){
+  const b=document.createElement('button'); b.type='button'; b.innerHTML=text; b.setAttribute('aria-pressed',String(v===key));
+  b.addEventListener('click',()=>{[...node.children].forEach(x=>x.setAttribute('aria-pressed',String(x===b)));onClick(v)});f.append(b);
+ }
+ node.replaceChildren(f);
+}
+const fig=(id,link,src)=>{$(id).src=src;$(link).href=src};
+$('scope').textContent=(D.preview?'版式测试 · 仅限开发样本　':'NUDT-SIRST　/　')+D.n+' 张　·　256 × 256　·　'+num(get('L').target_px)+' 个目标像素';
+$('manifest').textContent=D.sha;
+let key='S24',distribution=[],current=0,distAxis=null;
+function metric(name,value,unit,extra){return '<div class="metric"><label>'+name+'</label><strong>'+value+'</strong><b>'+unit+'</b><span>'+extra+'</span></div>'}
+function showChoice(k){
+ key=k;document.documentElement.style.setProperty('--active',C[k]);
+ const a=g(k),s=get(k),base=get('L');$('upColor').style.background=C[k];
+ $('roundTitle').textContent={S24:'一次策略前向，',R2:'至多两次策略前向，',R4:'至多四次策略前向，'}[k];
+ $('lede').textContent=k+' 将目标 PSNR 从 '+fmt(base.target,3)+' 提高到 '+fmt(s.target,3)+' dB，'+(a.gain>=2?'达到相对 L 的 +2 dB 目标。':'未达到相对 L 的 +2 dB 目标。')+(a.over?a.over+' 张交付文件超过同图 L。':D.n+' 张图的完整文件均未增大。');
+ if(!D.preview){
+  $('byteName').textContent=k+' 与三种参照的逐图文件长度';
+  $('byteBefore').innerHTML=table(['参照','目标增益 dB','完整文件总量变化 B','更短','等长','更长'],['L','C16','C32'].map(ref=>{
+    const a=D.pairs[ref][k];return [[ref,sg(a[0],3),sg(a[3],0),a[8],D.n-a[8]-a[9],a[9]],ref==='L'?'chosen':'']
+  }));
+  const diffs=['C16','C32'].map(u=>{const [v,lb,ub]=D.pairs[u][k];return u+' 为 '+sg(v,3)+' '+ci(lb,ub,3)+' dB';});
+  $('againstPrior').textContent=k+' 的目标 PSNR 变化相对上轮 '+diffs.join('，相对 ')+'。预算与校准方式随配置变化。逐图长度约束只针对未修正的 L。';
+ }
+ $('hero').innerHTML=metric('目标 PSNR 增益',sg(a.gain,3),'dB','95% 区间 '+ci(a.lo,a.hi))+
+  metric('完整文件总量变化',sg(a.extra_bytes,0),'B',num(base.bytes)+' → '+num(s.bytes)+' B')+
+  metric('背景 PSNR 变化',sg(a.bg_gain,4),'dB','全图 '+sg(a.full_gain,4)+' dB')+
+  metric('平均写入修正数',fmt(s.edits,1),'个','每图策略调用 '+fmt(s.actor_calls,2)+' 次');
+ $('share').innerHTML='<p><b style="color:'+C[k]+'">'+a.better+' 张改善</b>，'+a.same+' 张持平，<b class="negative">'+a.worse+' 张下降</b>。</p><div class="strip" aria-hidden="true">'+
+ [[a.better,C[k]],[a.same,'#cad6d9'],[a.worse,'#af4229']].map(([m,c])=>'<i style="width:'+(m/D.n*100)+'%;background:'+c+'"></i>').join('')+'</div>'+
+ '<p>中位增益为 <b>'+sg(a.median_gain)+' dB</b>。有 '+a.worse_1db+' 张下降超过 1 dB，最差一张为 '+sg(a.min_gain)+' dB。</p>';
+ $('risk').textContent='目标总平方误差变化 '+sg(a.target_sse_pct,1)+'%。逐图中位数、逐图改善率与汇总增益反映不同问题。';
+ $('guard').textContent=k+' 有 '+a.shorter+' 张变短，'+(D.n-a.shorter-a.over)+' 张等长，'+a.over+' 张变长。最终有 '+s.unchanged+' 张沿用原始 L，其中 '+s.fallback_bytes+' 张因超长回退，'+s.fallback_quality+' 张因质量检查回退。';
+ distribution=D.images[k];current=Math.round((distribution.length-1)/2);
+ $('rank').max=distribution.length-1;$('rank').value=current;drawDistribution();at(current);
+}
+function drawDistribution(){
+ const n=distribution.length, W=Math.max(285,$('distribution').clientWidth),H=220,X=46,Y=20,B=192,R=W-12;
+ const lo=Math.min(-1,Math.floor(distribution[0][1])),hi=Math.max(1,Math.ceil(distribution[n-1][1]));
+ const x=i=>X+(i+.5)*(R-X)/n,y=v=>B-(B-Y)*(v-lo)/(hi-lo);
+ distAxis={x,y,X,R,W,H}; const grid=[lo,0,hi];
+ if(hi>=6)grid.push(Math.round(hi/2)); if(lo<-5)grid.push(Math.round(lo/2));
+ let content='<svg viewBox="0 0 '+W+' '+H+'" aria-label="各图增益从低到高，单位 dB" class="chart">';
+ for(const v of grid)content+='<path d="M'+X+' '+y(v)+' H'+R+'" stroke="'+(v?'#dfe7e9':'#8a9da7')+'"/><text x="'+(X-8)+'" y="'+(y(v)+4)+'" font-size="12" text-anchor="end" fill="#52697a">'+(v>0?'+':'')+v+'</text>';
+ const sw=Math.max(1,(R-X)/n+.13);
+ for(let i=0;i<n;i++){let v=distribution[i][1];content+='<path stroke="'+(v>0?C[key]:v===0?'#c2cdd0':'#af4229')+'" stroke-width="'+sw+'" d="M'+x(i)+' '+y(0)+' V'+(v===0?y(0)+2:y(v))+'"/>'}
+ content+='<text x="4" y="12" font-size="11" fill="#52697a">dB</text><text y="214" x="'+X+'" font-size="12" fill="#52697a">最低</text><text y="214" x="'+R+'" text-anchor="end" font-size="12" fill="#52697a">最高</text>';
+ content+='<g id="marker"><path id="cursor" stroke="#122c40" stroke-dasharray="3 3"/><circle r="5" id="dot" fill="#122c40" stroke="white" stroke-width="1.5"/></g></svg>';
+ $('distribution').innerHTML=content;
+}
+function at(i){
+ current=i; const v=distribution[i],p=distAxis;
+ $('rank').value=i;$('cursor').setAttribute('d','M'+p.x(i)+' 10 V195');
+ $('dot').setAttribute('cx',p.x(i));$('dot').setAttribute('cy',p.y(v[1]));
+ $('rankValue').textContent=v[0]+'　'+sg(v[1],3)+' dB　'+sg(v[2],0)+' B　'+v[3]+' 个修正　'+causes[v[4]];
+}
+$('distribution').onpointermove=e=>{let p=distAxis,b=e.currentTarget.getBoundingClientRect();at(Math.max(0,Math.min(distribution.length-1,Math.floor(((e.clientX-b.left)*p.W/b.width-p.X)/(p.R-p.X)*distribution.length))))};
+$('rank').oninput=e=>at(+e.target.value);
+$('csv').onclick=()=>{
+ const lines=[['图像','目标增益_dB','字节增量','实际修正数','结果','L文件字节','目标像素','计划步数','送检修正数'],...distribution];
+ const b=new Blob(['\ufeff'+lines.map(v=>v.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+ const a=document.createElement('a');a.download='FTIC-L-'+key+'-'+D.n+'.csv';a.href=URL.createObjectURL(b);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+};
+buttons($('mode'),Object.fromEntries(Object.entries(styles).map(([k,v])=>[k,'<strong>'+k+'</strong>'+v])),'S24',showChoice);showChoice('S24');
+window.addEventListener('resize',()=>{drawDistribution();at(current)});
+fig('methodImg','diagram',D.method);
+
+function learning(step,label){
+ const rows=D.learning.filter(v=>v.stage===step),values=rows.map(v=>v.score),best=rows.find(v=>v.selected);
+ const lo=Math.min(...values),hi=Math.max(...values),x=i=>46+i*378/(rows.length-1),y=v=>106-77*(v-lo)/(hi-lo||1);
+ let svg='<svg class="chart" viewBox="0 0 440 135" role="img" aria-label="'+label+'的近似留出分数">';
+ for(const z of [lo,hi])svg+='<path stroke="#cbd8dd" d="M46 '+y(z)+' H429"/><text x="40" y="'+(y(z)+4)+'" fill="#52697a" text-anchor="end" font-size="12">'+fmt(z)+'</text>';
+ svg+='<path d="M'+values.map((v,i)=>x(i)+' '+y(v)).join(' L')+'" fill="none" stroke="#006f68" stroke-width="2.3"/>';
+ rows.forEach((v,i)=>{svg+='<circle cx="'+x(i)+'" cy="'+y(v.score)+'" r="'+(v.selected?5:3)+'" fill="'+(v.selected?'#a04c16':'#006f68')+'"/><text y="128" x="'+x(i)+'" text-anchor="middle" font-size="12" fill="#52697a">'+v.epoch+'</text>'});
+ return '<figure class="plot"><b>'+label+'</b><small>　选第 '+best.epoch+' 轮</small>'+svg+'</svg></figure>';
+}
+$('learning').innerHTML=learning('distill','蒸馏')+learning('grpo','线性化过程 GRPO');
+const notes={L:'原始文件',A:'历史 A',S8:'单轮 8 步',S16:'单轮 16 步',S24:'单轮 24 步',S32:'单轮 32 步',R2:'上限 2 轮',R4:'上限 4 轮',C16:'上轮单轮教师',C32:'上轮四轮教师',
+T16:'一阶近似',Plain16:'原校准 16 步',Plain24:'原校准 24 步',Teacher24:'逐步教师',Teacher4:'四轮教师',Rule24:'固定贪心',Static24:'静态学生',Distill24:'只蒸馏',Init24:'导数初始化',Log24:'对数收益',Seed2718:'另一策略种子',Seed3141:'另一策略种子'};
+const order='L C16 C32 S8 S16 S24 S32 R2 R4 Rule24 Teacher24 Teacher4 Init24 Distill24 Static24 Log24 Plain16 Plain24 T16 Seed2718 Seed3141 A'.split(' ');
+function variants(ref){
+ const shown=order.filter(k=>D.stats[k]).map(k=>{
+  const delta=(k===ref?[0,0,0,0,0]:D.pairs[ref][k]),s=get(k);
+  return [[k,notes[k],fmt(s.target,3),sg(delta[0],3),k===ref?'基准':ci(delta[1],delta[2]),
+      sg(delta[4],4),num(s.bytes),sg(delta[3],0),k===ref?0:delta[9],fmt(s.actor_calls),fmt(s.edits,1),fmt(s.seconds_mean_ms,1)], k===ref?'muted':k==='S24'?'chosen':''];
+ });
+ $('table').innerHTML=table(['方法','配置','目标 dB','增益 dB','增益 95% 区间','背景 ΔdB','总字节','Δ 字节','变长张数','调用','修正数','编码 ms'],shown,[1]);
+ $('ablationNote').textContent='差值相对 '+ref+'。调用、修正数、耗时为每图平均，使用缓存预测，包含生成完整文件的耗时。历史 A 只用作质量与码率参考。仅相对同图 L 时有逐图字节上限。';
+}
+$('reference').innerHTML=Object.keys(D.pairs).map(k=>'<option>'+k+'</option>').join('');$('reference').value='L';$('reference').onchange=e=>variants(e.target.value);variants('L');
+function outcome(ref,k){
+ const [gain,lo,hi]=D.pairs[ref][k];
+ return k+' 相对 '+ref+' 为 '+sg(gain,3)+' dB，95% 区间 '+ci(lo,hi,3)+'。';
+}
+function adopted(ref){
+ const parts=D.adoption.filter(v=>v.reference===ref&&v.method==='S24');
+ const [both,student,other]=parts;
+ const labels={both:'双方都交付修改',method_only:'仅 S24 交付修改',reference_only:'仅 '+ref+' 交付修改',neither:'双方都沿用 L'};
+ const total=parts.reduce((s,v)=>s+v.contribution_pct,0);
+ $('adoptText').textContent='相对 '+ref+'，S24 的总目标平方误差变化为 '+sg(-total)+'%。双方都交付修改的 '+both.images+' 张图上，S24 的组内增益为 '+sg(both.subset_gain,3)+' dB。仅 S24 通过的有 '+student.images+' 张，仅 '+ref+' 通过的有 '+other.images+' 张。';
+ $('adoptTable').innerHTML=table(['文件结果','图片数','S24 胜 / 平 / 负','组内增益 dB','误差贡献','贡献的 95% 区间','字节变化'],parts.map(r=>[[labels[r.subset],r.images,[r.better,r.equal,r.worse].join(' / '),sg(r.subset_gain,3),sg(r.contribution_pct)+'%',ci(r.lo,r.hi)+'%',sg(r.extra_bytes,0)],r.subset==='both'?'chosen':'']));
+}
+function setFormal(){
+ const refs=new Set(D.adoption.filter(v=>v.method==='S24').map(v=>v.reference));
+ for(const ref of refs)$('adoptRef').add(new Option(ref,ref));
+ $('adoptRef').onchange=e=>adopted(e.target.value);
+ adopted($('adoptRef').value);
+ fig('adoptImg','adoptLink',D.adoptionFigure);fig('transferImg','transferLink',D.transferFigure);
+ fig('edgesImg','edgesLink',D.edgesFigure);
+ fig('choicesImg','choicesLink',D.choicesFigure);
+ fig('resultsImg','figLink',D.resultsFigure);fig('ratesImg','rateLink',D.ratesFigure);
+ $('accounting').innerHTML=table(['方法','帧头','编码计划','超潜变量','主码流','交付总字节','超长试码张数','超出总字节','最终最大增量'],Object.keys(C).map(k=>{const w=D.wire[k];return [[k,num(w.framing),num(w.plan),num(w.hyper),num(w.main),num(w.bytes),w.discarded,num(w.excess_total),sg(w.delta_max,0)],k==='S24'?'chosen':'']}));
+ const wire=D.wire.S24;
+ $('accountingNote').textContent='S24 有 '+wire.second_encodes+' 张进行了第二次完整编码。未采用的超长试码中，最大超出 '+wire.excess_max+' 字节。它们以原始 L 替换，不传给接收端。对所有图片逐一比较，超潜变量码段相同。交付总量变化由编码计划 '+sg(wire.delta_plan,0)+' 字节和主码流 '+sg(wire.delta_main,0)+' 字节组成。';
+ const c=D.conditional.later,z=D.conditional.later_committed;
+ $('ranks').textContent='固定同一条路径和可行动作后，首步以外的 '+num(c.decisions)+' 次决策中，有 '+pct(c.static_changes,c.decisions)+' 的第一名随动态分数改变。在最终写入的后续动作中，这一比例为 '+pct(z.static_changes,z.decisions)+'。';
+ const seeds=D.seeds.find(v=>v.reference==='L'),diff=D.repeats.vary;
+ $('seeds').textContent='单轮 24 步的三个独立策略种子分别提高 '+[seeds.seed1729,seeds.seed2718,seeds.seed3141].map(x=>fmt(x,3)).join('、')+' dB，均值 '+fmt(seeds.mean,3)+' dB。三个种子共用教师及冻结的校准器。';
+ $('static').textContent='80 张开发图上，三种子的动态模型相对重训静态学生平均提高 '+fmt(diff.change,3)+' dB，图像配对区间 '+ci(diff.image_lo,diff.image_hi)+'。开发图参与过筛选。';
+ $('causality').textContent=outcome('Distill24','S24')+' '+outcome('Teacher24','S24')+' '+outcome('Rule24','S24')+' 总增益包含候选、校准、策略与文件保护的共同作用。';
+ $('archive').innerHTML=table(['方法','来源','目标 dB','对 L 增益 dB','平均修正数','平均候选试解码','失真反传','码率反传','编码 ms'],D.history.filter(v=>v.method!=='L').map(r=>[[r.method,r.archive==='True'?'上轮':'本轮',fmt(r.target,3),sg(r.gain,3),fmt(r.edits,1),fmt(r.probes,1),fmt(r.image_backward,1),fmt(r.rate_backward,1),fmt(r.recorded_ms,1)],r.method==='S24'?'chosen':'']));
+ const vs=D.refPairs.find(r=>r.reference==='Z16'&&r.method==='S16');
+ $('archiveNote').textContent='共同的 16 步上限下，S16 相对 Z16 的目标 PSNR 变化为 '+sg(vs.gain,3)+' dB，区间 '+ci(vs.lo,vs.hi)+'。其他步数下的质量差还包含预算差异。';
+ const traced=D.trace;
+ $('headroom').textContent='离线核对了 '+num(traced.prefixes)+' 个非空前缀，其中 '+num(traced.valid)+' 个同时满足真实质量和字节上限。S24 最终保留 '+num(traced.committed)+' 个整数修正，含 '+num(traced.savings)+' 个节省比特候选。';
+ const oracles={S24:'实际部署',best_predicted:'事后选预测区域最优',best_annotated:'事后选真值目标最优'};
+ $('oracle').innerHTML=table(['前缀选择','对 L 增益 dB','对 S24 增益 dB','后者 95% 区间','总字节'],D.paths.filter(r=>r.reference==='L').map(r=>{const q=D.paths.find(v=>v.reference==='S24'&&v.method===r.method);return [[oracles[r.method],sg(r.gain,3),q?sg(q.gain,3):'基准',q?ci(q.lo,q.hi,3):'—',num(r.bytes)], r.method==='S24'?'chosen':'']}));
+ const refused=D.origins.filter(r=>r.reason!=='accepted'),tally=field=>refused.reduce((acc,r)=>acc+r[field],0);
+ $('originText').textContent='按预测区域逐前缀重选，新增的目标平方误差降幅中有 '+fmt(tally('share_pct'),1)+'% 来自原先回退的 '+tally('images')+' 张图。'+tally('shorter')+' 张存在更短的合格非空前缀，直接少一个动作只有 '+tally('previous')+' 张能通过。';
+ $('originTable').innerHTML=table(['S24 原结果','图数','有可行修改','改选','改善 / 持平 / 下降','额外降幅占比'],D.origins.map(r=>[[causes[r.reason],r.images,r.eligible,r.changed,[r.better,r.same,r.worse].join(' / '),fmt(r.share_pct,1)+'%'],r.reason==='bytes'?'chosen':'']));
+ const endNames={last:'S24 原选择',peak:'预计降幅最大',bitmap:'仅修正位图',bits:'两特征回归',calibrated:'18 特征回归',all_trials:'逐步试码后选'};
+ $('endRows').innerHTML=table(['终点规则','对 L 增益 dB','对 S24 增益 dB','后者 95% 区间','采用修正','超长回退','质量回退','未修改','总字节'],D.endpoint.map(v=>[
+  [endNames[v.method],sg(v.gain,3),v.method==='last'?'基准':sg(v.vs_last,3),v.method==='last'?'—':ci(v.diff_lo,v.diff_hi,3),v.accepted,v.oversized,v.quality,v.stop,num(v.bytes)],v.method==='calibrated'?'chosen':'']));
+ const chosenEnd=D.endpoint.find(v=>v.method==='calibrated');
+ $('endStatus').textContent='18 特征模型在 '+chosenEnd.images+' 张开发图上重新编码，与逐前缀查表得到的交付文件全部一致。累计尝试 '+D.verified_trials+' 份修正，每图至多一份。相对原 S24 改善、持平、下降各 '+[chosenEnd.better,chosenEnd.same,chosenEnd.worse].join('、')+' 张。补充实验没有使用主测试或域外图评估新规则，发布的 S24 保持原选择。';
+ const diag=D.gate.calibrated,groupNames={both:'两者都采用',method_only:'仅新规则采用',reference_only:'仅原 S24 采用',neither:'两者都回退'};
+ $('gateSummary').textContent='按图等权，用通过标签与预测概率的均方差衡量准确性，数值越小越好。在有前缀的 '+diag.images+' 张开发图、'+num(diag.prefixes)+' 个前缀上，训练图平均通过率作为固定预测得 '+fmt(D.gate.constant.brier,4)+'，两特征模型 '+fmt(D.gate.bits.brier,4)+'，18 特征模型 '+fmt(diag.brier,4)+'。';
+ $('endGroups').innerHTML=table(['原 S24 与新规则','张数','改善 / 持平 / 下降','误差降幅贡献','配对 95% 区间'],D.endGroups.map(v=>[
+  [groupNames[v.subset],v.images,[v.better,v.equal,v.worse].join(' / '),sg(v.contribution_pct,2)+'%',ci(v.lo,v.hi,2)+'%'],v.subset==='method_only'?'chosen':'']));
+ const points=D.rates.filter(v=>v.method==='S24'),bd=D.bd.find(v=>v.method==='S24');
+ let text='S24 六档相对同档 L 的实测增益范围为 '+sg(Math.min(...points.map(v=>v.gain)),3)+' 至 '+sg(Math.max(...points.map(v=>v.gain)),3)+' dB。';
+ if(bd.bd_target_db!=null)text+='在共同区间 '+fmt(bd.bpp_min,4)+' 至 '+fmt(bd.bpp_max,4)+' bpp 内，用 PCHIP 对对数码率积分，S24 的平均目标增益为 '+sg(bd.bd_target_db,3)+' dB。';
+ else text+='步长由 0.875 减至 0.75 时，L 的码率升高，目标 PSNR 下降。完整曲线未通过单调性检查，只报告实测点。';
+ const counts=field=>D.rateFiles.reduce((s,v)=>s+v[field],0),low=points.find(v=>v.step===1.5);
+ text+='最低码率的 S24 增益区间为 '+ci(low.lo,low.hi,3)+' dB。三个策略共 '+num(counts('images'))+' 次交付，缩短 '+num(counts('shorter'))+' 次，等长 '+num(counts('equal'))+' 次。超长的 '+num(counts('discarded'))+' 份试编码文件均已回退。';
+ $('rateStats').textContent=text;
+ $('highRate').innerHTML=table(['方法','总字节变化','全图 ΔdB','背景 ΔdB','目标 ΔdB','目标 95% 区间','目标改善 / 下降','去掉任一图的目标 ΔdB 范围'],Object.values(D.high).map(v=>[
+  [v.method,sg(v.rate_pct,2)+'%',sg(v.full,3),sg(v.bg,3),sg(v.target,3),ci(v.target_lo,v.target_hi,3),v.target_better+' / '+v.target_worse,ci(v.target_delete_one_min,v.target_delete_one_max,3)],v.method==='L'?'chosen':'']));
+ $('rateRows').innerHTML=table(['方案','量化步长','封装','总字节','bpp','目标 dB','目标 ΔdB','背景 ΔdB','超长张数'],D.rates.map(v=>[[v.method,v.step,v.frame,num(v.bytes),fmt(v.bpp,6),fmt(v.target,3),sg(v.gain,3),sg(v.bg_gain,4),v.over],v.method==='S24'?'chosen':'']));
+ const transfer=Object.entries(D.external).flatMap(([d,exp])=>Object.keys(styles).map(k=>{
+   const l=exp.summary.L,s=exp.summary[k],r=exp.gains[k];return [[d,k,l.images,l.miss_n+' / '+l.instance_n,fmt(l.target,3)+' → '+fmt(s.target,3),sg(r.gain,3),ci(r.lo,r.hi),sg(r.bg_gain,4),sg(r.extra_bytes,0),r.over],k==='S24'?'chosen':''];
+ }));
+ $('external').innerHTML=table(['数据集','策略','图像','漏检 / 总实例','L → 策略 dB','ΔdB','95% 区间','背景 ΔdB','Δ 字节','超长'],transfer);
+ $('transfer').textContent='IRSTD-1K 使用公开测试划分的 201 张。SIRST 使用项目内种子 42 的 34 张验证图，未用于调参。两组均以 512 × 512 处理。没有目标的图仍计入总字节和背景。';
+ $('timing').innerHTML=table(['配置','执行方式','检测 ms','编码 ms','端到端均值 ms','中位 ms','P95 ms','峰值 MiB','核验 ms'],D.timing.map(r=>[[r.method,r.path==='fast'?'复用 + 图':'普通',fmt(r.predict_ms,1),fmt(r.encode_ms,1),fmt(r.mean,1),fmt(r.median,1),fmt(r.p95,1),fmt(r.encode_allocated_mib,1),fmt(r.check_ms,1)],r.path==='fast'&&r.method==='S24'?'chosen':'']));
+ $('transformTimes').innerHTML=table(['配置','图数','策略图 ms','加主干图 ms','P95 ms','加速比','加速比区间','加速张数'],D.backbone.map(r=>[[r.method,r.images,fmt(r.base,1),fmt(r.mean,1),fmt(r.p95,1),fmt(r.speedup,2)+'×','['+fmt(r.lo,2)+', '+fmt(r.hi,2)+']',r.faster],r.method==='S24'?'chosen':'']));
+ $('transformCold').innerHTML=table(['配置','首图策略图 ms','首图加主干图 ms'],D.backbone.map(r=>[[r.method,fmt(r.warm_actor_ms,1),fmt(r.warm_transforms_ms,1)],r.method==='S24'?'chosen':'']));
+ const accelerated=D.backbone.find(v=>v.method==='S24');
+ $('transformInfo').textContent='S24 的 '+accelerated.images+' 对完整文件均与主测试一致。L 用零步执行。两套实现同时驻留，另用独立进程测显存。';
+ $('parity').textContent='首次调用另取一张图测量，含首次遇到形状时的录制开销，不含进程启动和载入权重。另在 256 与 512 输入上将普通执行与复用加策略图逐个对照，覆盖 0 到 32 的全部整数步数和空预测。共 '+D.parity+' 对文件逐字节一致，主干加速包也全部匹配。';
+ const checked=D.verified.find(r=>r.scope==='all664');
+ const allChecked=D.verified.filter(r=>r.scope==='aligned83');
+ $('verified').textContent='包含返回前的解码核验，S24 的 664 张平均耗时为 '+fmt(checked.mean,1)+' ms，P95 为 '+fmt(checked.p95,1)+' ms。四档都运行过的同一批 83 张图上，含核验的平均耗时依次为 '+allChecked.map(r=>r.method+' '+fmt(r.mean,1)+' ms').join('、')+'。';
+ $('transformMemory').innerHTML=table(['配置','输入','策略图数','首次编码分配','峰值编码分配','含核验分配','含核验预留'],D.accelerated.map(r=>[[r.method,r.mode==='mixed'?'混合预算':'固定预算',r.actor_graphs,fmt(r.first_allocated_mib,1),fmt(r.allocated_mib,1),fmt(r.full_allocated_mib,1),fmt(r.full_reserved_mib,1)],r.method==='S24'&&r.mode==='fixed'?'chosen':'']));
+ const quick=D.timing.find(v=>v.method==='S24'&&v.path==='fast'),orig=D.timing.find(v=>v.method==='L');
+ $('costNote').textContent='同一批图上，S24 的端到端加速比为 '+fmt(quick.speedup,2)+'，优化后耗时为原始 L 的 '+fmt(quick.mean/orig.mean,2)+' 倍。峰值为编码阶段 PyTorch 分配显存，不含驱动开销和其他进程。';
+ const macs=k=>D.macs[k].mean_policy_macs;
+ $('matched').innerHTML=table(['参照 → 方案','策略调用次数','策略乘加比','参照 ms','方案 ms','耗时比','95% 区间','更快张数'],D.matches.filter(r=>r.reference!=='L').map(r=>[
+   [r.reference+' → '+r.method,fmt(get(r.reference).actor_calls)+' → '+fmt(get(r.method).actor_calls),fmt(macs(r.reference)/macs(r.method))+'×',fmt(r.reference_ms,1),fmt(r.method_ms,1),fmt(r.speedup,3)+'×','['+fmt(r.lo,3)+', '+fmt(r.hi,3)+']',r.faster],r.reference==='Teacher24'?'chosen':'']));
+ const optimization=['original','reuse','graph','both'];
+ $('rotation').innerHTML=table(['方法','普通 ms','只复用 ms','只开图 ms','两者 ms','两者加速倍数','图准备 ms'],['C16','C32','Teacher24','Plain24','S24','R2','R4'].map(k=>{const sample=optimization.map(p=>D.rotation.find(v=>v.method===k&&v.path===p));return [[k,...sample.map(v=>v?fmt(v.mean,1):'—'),sample[3]?fmt(sample[3].speedup):'—',sample[3]?fmt(sample[3].graph_setup_ms,1):'—'],k==='S24'?'chosen':'']}));
+ const live=D.deploy.filter(v=>v.run==='test');
+ $('deploy').textContent='单图发布包从原始 PNG 重新运行检测并编码。'+live.map(v=>v.method+' 的 '+v.images+' 份文件').join('、')+'均与主评测完全一致。另核对了非默认步长和外部输入，共 '+num(D.deploy.reduce((sum,v)=>sum+v.images,0))+' 份文件与对应参照逐字节一致。';
+ const sets={all:'全部',small:'小目标',large:'大于 16 像素',hit:'预测命中',miss:'预测漏检'};
+ $('groups').innerHTML=table(['实例组','实例数','L 目标 dB','S24 ΔdB','S24 区间','R2 ΔdB','R4 ΔdB'],Object.entries(sets).map(([key,label])=>{
+  const [l,s,r,f]=Object.keys(C).map(k=>D.subgroups.find(v=>v.method===k&&v.subset===key));return [[label,l.objects,fmt(l.psnr,3),sg(s.gain,3),ci(s.lo,s.hi),sg(r.gain,3),sg(f.gain,3)]];
+ }));
+ const miss=D.subgroups.find(v=>v.method==='S24'&&v.subset==='miss');
+ $('misses').textContent='漏检组只有 '+miss.objects+' 个实例，S24 使其中 '+miss.better+' 个改善、'+miss.same+' 个不变、'+miss.worse+' 个下降。实例等权与主表按目标像素合并的口径不同。';
+ $('coverage').innerHTML=table(['数据集','交并比','图片','改善','持平','下降','沿用 L','增益 dB','95% 区间'],D.coverage.filter(v=>v.method==='S24'&&['low','high'].includes(v.section)).map(r=>[[r.run==='test'?'NUDT-SIRST':r.run,r.section==='low'?'< 0.5':'≥ 0.5',r.images,r.better,r.equal,r.worse,r.returned,sg(r.gain,3),r.lo==null?'—':ci(r.lo,r.hi)]]));
+ const detections=['L','C16','S24','R2','R4'].map(k=>D.detection[k]);
+ $('detector').innerHTML=table(['方法','真值边界 MAE','预测框边界 MAE','外环 dB','IoU %','Δ 百分点','检出 / 实例','误检像素 / 百万'],detections.map(r=>[[r.method,fmt(r.gt_edge_mae,4),fmt(r.box_edge_mae,4),fmt(r.ring_psnr,3),fmt(r.iou,3),sg(r.iou_vs_L,3),r.matched+' / '+r.nobj,fmt(r.fa3,2)],r.method==='S24'?'chosen':'']));
+ const s=D.detection.S24;
+ $('detectNote').textContent='S24 相对 L 的 IoU 变化区间为 '+ci(s.iou_lo,s.iou_hi,3)+' 个百分点。预测框边界误差变化 '+sg(s.box_edge_mae_vs_L,4)+'，区间 '+ci(s.box_edge_mae_lo,s.box_edge_mae_hi,4)+'。';
+ $('seam').innerHTML=table(['方法','绝对误差','均方根误差','误差 ≥ 4 的比例','纯背景绝对误差','8 位目标 dB'],D.edges.filter(r=>['L','S24','R2','R4','Slim','BudgetBlock','C16'].includes(r.method)).map(r=>[[r.method,fmt(r.mae,3),fmt(r.rms,3),fmt(r.large_pct,2)+'%',fmt(r.outside_mae,3),fmt(r.uint_target,3)],r.method==='S24'?'chosen':'']));
+ const prof=D.profiles.filter(r=>r.radius===3);
+ $('seamProfile').innerHTML=table(['方法','范围','线段数','框线','邻近','周围','框线减邻近及区间','框线减周围及区间'],prof.map(r=>[[r.method,r.subset==='all'?'全部':'纯背景',num(r.crossings),sg(r.center,4),sg(r.nearest,4),sg(r.neighbors,4),sg(r.excess_nearest,4)+' '+ci(r.excess_nearest_lo,r.excess_nearest_hi,4),sg(r.excess_neighbors,4)+' '+ci(r.excess_neighbors_lo,r.excess_neighbors_hi,4)],r.method==='S24'?'chosen':'']));
+ const one=D.profiles.find(r=>r.radius===1&&r.subset==='all'&&r.method==='S24');
+ $('seamProfileInfo').textContent='这是看到框线误差变化后的补充检查。将扩展范围缩到 1 像素，S24 共 '+num(one.crossings)+' 条有效线段，框线减邻近为 '+sg(one.excess_nearest,4)+'，95% 区间 '+ci(one.excess_nearest_lo,one.excess_nearest_hi,4)+'。这项局部诊断无法判定人眼是否能看到接缝。';
+ const seam=D.edgeDelta.find(r=>r.reference==='L'&&r.method==='S24');
+ $('seamNote').textContent='这些固定位置上，S24 相对 L 的边界平均绝对误差变化 '+sg(seam.mae,3)+' 灰度级，区间 '+ci(seam.mae_lo,seam.mae_hi,3)+'。目标亮度取整后仍有 '+sg(seam.uint_target,3)+' dB 的增益。Slim 和 BudgetBlock 共用底层编码，二者之差可以隔离叠加旧残差块的影响。';
+ $('limit').textContent='全图平方误差检查允许最多 1% 的增长。逐图背景下降超过 0.05 dB 的有 '+D.dist.S24.bg_loss05+' 张。S24 的目标像素增益不能直接解释为下游检测收益。';
+}
+
+const tags={p0:'最低',p10:'10%',p25:'25%',p50:'中位',p75:'75%',p90:'90%',p100:'最高',miss:'含漏检'};
+let which='p50';
+const decode=s=>{
+ const raw=Uint8Array.from(atob(s),x=>x.charCodeAt(0)),buf=new DataView(raw.buffer);
+ return Array.from({length:2304},(_,i)=>buf.getFloat32(4*i,true));
+};
+function outline(ctx,ids,color,dash,off){
+ const pixels=new Set(ids); ctx.save();ctx.strokeStyle=color;ctx.lineWidth=1.6;
+ ctx.setLineDash(dash);ctx.beginPath();
+ for(const i of pixels){
+  const x=i%48,y=Math.floor(i/48),x1=x*8,y1=y*8,x2=x1+8,y2=y1+8;
+  if(x===0||!pixels.has(i-1)){ctx.moveTo(x1+off,y1);ctx.lineTo(x1+off,y2)}
+  if(x===47||!pixels.has(i+1)){ctx.moveTo(x2-off,y1);ctx.lineTo(x2-off,y2)}
+  if(y===0||!pixels.has(i-48)){ctx.moveTo(x1,y1+off);ctx.lineTo(x2,y1+off)}
+  if(y===47||!pixels.has(i+48)){ctx.moveTo(x1,y2-off);ctx.lineTo(x2,y2-off)}
+ }
+ ctx.stroke();ctx.restore();
+}
+function drawCase(){
+ const data=D.cases.find(c=>c.kind===which),mode=$('display').value,compare=$('compare').value;
+ const originals=decode(data.source),spec=['source','L','S24',compare],title={source:'原图',L:'原始 L',S24:'S24',R2:'R2',R4:'R4',C16:'C16'};
+ const raw=spec.map(k=>k==='source'?originals:decode(data.data[k].lum)),isErr=mode==='error';
+ const lo=mode==='stretch'?Math.min(...originals):0,hi=mode==='stretch'?Math.max(lo+.01,...originals):255;
+ const s=data.data.S24,l=data.data.L;
+ const focused=Boolean(data.focus);
+ const error=v=>focused?v.object_sse:v.sse;
+ const count=focused?data.focus.length:s.pixels;
+ const tag=focused?'漏检实例 '+data.id+'，共 '+count+' 像素':'全图目标，窗口内 '+data.reference.length+' / '+s.pixels+' 像素';
+ $('caseInfo').textContent=data.name+'　·　'+tag+'　·　S24 '+sg(10*Math.log10(error(l)/error(s)),3)+' dB';
+ $('crops').replaceChildren();
+ for(let j=0;j<4;j++){
+  const k=spec[j],v=data.data[k],card=document.createElement('div');card.className='crop';
+  const txt=j===0?'亮度参照':fmt(10*Math.log10(255**2*count/error(v)),2)+' dB';
+  const captions=j===0?['原始像素']:[v.size+' B',...(k==='L'?['完整文件']:[v.edits+' 个修正',sg(10*Math.log10(error(l)/error(v)))+' dB'])];
+  const sub=captions.map(word=>'<span>'+word+'</span>').join('');
+  card.innerHTML='<div class="line"><b>'+title[k]+'</b><span>'+txt+'</span></div><canvas role="img" width="384" height="384" aria-label="'+title[k]+'的同一亮度窗口"></canvas><div class="sub">'+sub+'</div>';
+  $('crops').append(card);
+  const canvas=card.querySelector('canvas'),ctx=canvas.getContext('2d');
+  ctx.imageSmoothingEnabled=false;
+  for(let i=0;i<2304;i++){
+   let q=raw[j][i],g=Math.min(255,Math.max(0,Math.round(255*(q-lo)/(hi-lo))));
+   if(isErr&&j){
+    let v=Math.min(1,Math.abs(q-originals[i])/10),r=Math.round(255*Math.min(1,1.45*v)),b=Math.round(28*(1-v)+Math.max(0,v-.8)*470),green=Math.round(19+222*v*v);
+    ctx.fillStyle='rgb('+r+','+green+','+b+')';
+   }else ctx.fillStyle='rgb('+g+','+g+','+g+')';
+   ctx.fillRect((i%48)*8,Math.floor(i/48)*8,8,8)
+  }
+  if($('box').checked)outline(ctx,data.box,'#ec8ef3',[4,3],0);
+  if($('pred').checked)outline(ctx,data.prediction,'#00fde1',[],0);
+  if($('gt').checked)outline(ctx,data.focus||data.reference,'#ffbe0c',[],1.65);
+  canvas.addEventListener('pointermove',e=>{
+    const b=canvas.getBoundingClientRect(),x=Math.min(47,Math.max(0,Math.floor(48*(e.clientX-b.left)/b.width))),y=Math.min(47,Math.max(0,Math.floor(48*(e.clientY-b.top)/b.height)));
+    pixelAt(x,y);
+  });
+ }
+ function pixelAt(x,y){
+  const i=y*48+x;
+  $('pixel').textContent='坐标 ('+(x+data.x)+', '+(y+data.y)+')　'+(data.focus?.includes(i)?'当前漏检目标':data.reference.includes(i)?'真值目标':'背景')+'　'+spec.map((k,j)=>title[k]+' '+fmt(raw[j][i])+(j?'（误差 '+sg(raw[j][i]-raw[0][i])+'）':'')).join('　');
+ }
+ const scope=data.focus||data.reference,center=scope[Math.floor(scope.length/2)];pixelAt(center%48,Math.floor(center/48));
+ $('scale').innerHTML=(isErr?'原图使用原始灰度。其余显示绝对误差　0<span class="vscale" style="background:linear-gradient(90deg,#00131c,#b9460e,#fff15e)"></span>≥ 10':
+ '所有图共用显示区间　'+fmt(lo,1)+'<span class="vscale"></span>'+fmt(hi,1))+
+ '　·　移动指针可读出原始亮度。金色为'+(focused?'选中实例':'真值')+'，青色为预测，紫色虚线为预测框。'+
+ (focused?'上方 dB 只针对该漏检目标，文件长度、修正数和下方轨迹仍按整图统计。':'上方 dB 为整张图的目标质量。');
+ const list=D.traces[data.name];
+ $('traceSummary').textContent='计划 '+list.length+' 个动作，最终采用 '+s.edits+' 个。'+causes[s.reason]+'。';
+ $('trace').innerHTML=list.length?table(['步','候选编号','潜变量扁平索引','修正','类型','初始名次','估计 Δbit','实测 Δbit','目标 ΔdB','可行'],list.map(r=>[[r.step,r.choice,r.position,sg(r.delta,0),r.saving==='True'?'节省':'直接',r.rank,sg(r.bit_estimate,1),sg(r.measured_bits,0),sg(r.target_gain,3),r.guard==='True'&&r.within==='True'?'是':'否'],r.step<=s.edits?'chosen':''])):'没有修改。';
+}
+if(D.preview){
+ document.querySelectorAll('.formal').forEach(e=>e.hidden=true);
+ document.querySelectorAll('nav a').forEach(e=>{if($(e.hash.slice(1)).hidden)e.hidden=true});
+}else{
+ setFormal();
+ const focus=$('missedFocus');
+ let fixed=which;
+ buttons($('caseTabs'),tags,which,k=>{fixed=which=k;focus.value='';drawCase()});
+ for(const c of D.cases.filter(c=>c.focus))focus.add(new Option(c.name+' · 实例 '+c.id,c.kind));
+ focus.onchange=()=>{
+   which=focus.value||fixed;
+   [...$('caseTabs').children].forEach((b,i)=>b.setAttribute('aria-pressed', String(Object.keys(tags)[i]===which)));
+   if(focus.value){$('gt').checked=true;$('pred').checked=true}
+   drawCase();
+ };
+ for(const k of ['compare','display','gt','pred','box'])$(k).onchange=drawCase;
+ drawCase();
+}
+</script>
+</body>
+</html>
