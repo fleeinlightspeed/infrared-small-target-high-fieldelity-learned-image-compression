@@ -2,7 +2,7 @@
 
 2026-12-28 北京时间 · 覆盖 12 月 27 日的动态策略、当晚至次晨的 DAgger 和 28 日上午的补测。两轮八组已补齐，停止头补测已结束。凌晨的中断报告仅保留作过程记录。
 
-> **归档范围**　本次仅提交交接文档。下文保留原实验工作区的代码、数据表和权重路径，供查找归档。仓库中的 [复核脚本](tools/verify_handoff.py) 覆盖 [12 月 26 日交接](HANDOFF.md) 中的已有实验，不能单独复算本文 12 月 27 至 28 日的结果。
+> **源码已同步**　[运行与校验指南](experiments/code-editing/docs/policy_checkout.md)列出原始实现、训练入口和私有依赖。运行 `python3 tools/verify_policy_sources.py` 可核对源码及配置。[早期复核脚本](tools/verify_handoff.py) 仍用于 [12 月 26 日交接](HANDOFF.md) 的表格。实际 PSNR 复算还需对应实验记录。
 
 ## 先看结论
 
@@ -57,11 +57,11 @@
 
 在 583 张拟合图上测量单整数修改的真实响应。先用旧逐步策略监督教师路径和学生采样路径，蒸馏 12 个 epoch，选第 11 个。随后做 14 轮过程 GRPO，选第 7 轮，每图 32 条轨迹，折扣 0.9，无 KL。过程奖励用实测单点响应的叠加估计质量变化，考虑真值目标、检测区域、背景、估计码率与步数，末步另扣超长风险。训练策略时使用旧通道校准器，正式编码换用空间校准器。三档共享 10,983 参数的动作网络与 11,287 参数的空间校准器。
 
-- 算法与奖励（`experiments/code-editing/docs/dynamic_policy.md`）
+- [算法与奖励](experiments/code-editing/docs/dynamic_policy.md)
 - 测试前的权重选择（`results/dynamic-1227/selection.md`）
-- 单轮编码（`experiments/code-editing/src/dynamic_codec.py`）
-- 分轮执行（`experiments/code-editing/src/dynamic_rounds.py`）
-- 检查点筛选（`experiments/code-editing/src/response_codec.py`）
+- [单轮编码](experiments/code-editing/src/dynamic_codec.py)
+- [分轮执行](experiments/code-editing/src/dynamic_rounds.py)
+- [检查点筛选](experiments/code-editing/src/response_codec.py)
 
 ## 2　DAgger 的学生学什么
 
@@ -78,10 +78,10 @@
 
 - 原教师结果（`results/overnight-1227/README.md`）
 - 示范来源（`results/roi-full-1227/README.md`）
-- 旧学生 P 的由来（`experiments/code-editing/prototypes/roi_markov/RESULTS.md`）
-- 学生方法（`experiments/code-editing/prototypes/roi_overnight/METHOD.md`）
-- 动作网络（`experiments/code-editing/prototypes/roi_markov/aligned.py`）
-- 推理代码（`experiments/code-editing/prototypes/roi_overnight/inference28.py`）
+- [旧学生 P 的由来](experiments/code-editing/prototypes/roi_markov/RESULTS.md)
+- [学生方法](experiments/code-editing/prototypes/roi_overnight/METHOD.md)
+- [动作网络](experiments/code-editing/prototypes/roi_markov/aligned.py)
+- [推理代码](experiments/code-editing/prototypes/roi_overnight/inference28.py)
 
 ## 3　12 月 27 日夜至 28 日上午的两批 DAgger
 
@@ -109,7 +109,7 @@
 
 - 六轮报告（`results/roi-dagger30-1228/README.md`）
 - 逐轮记录（`results/roi-dagger30-1228/training.csv`）
-- 训练规则（`experiments/code-editing/prototypes/roi_markov/DAGGER30.md`）
+- [训练规则](experiments/code-editing/prototypes/roi_markov/DAGGER30.md)
 
 ### 第二批，固定训练配比为 20%，比较四种设置
 
@@ -142,9 +142,9 @@
 - 采集明细（`results/roi-dagger-recovery-1228/collection.csv`）
 - 验证选择（`results/roi-dagger-recovery-1228/validation_choice.json`）
 - 八组对照（`results/roi-epoch-stop-1228/by_group.csv`）
-- 原实验计划（`experiments/code-editing/prototypes/roi_overnight/PLAN.md`）
-- 动作训练（`experiments/code-editing/prototypes/roi_overnight/actor28.py`）
-- 逐期选点（`experiments/code-editing/prototypes/roi_overnight/select28.py`）
+- [原实验计划](experiments/code-editing/prototypes/roi_overnight/PLAN.md)
+- [动作训练](experiments/code-editing/prototypes/roi_overnight/actor28.py)
+- [逐期选点](experiments/code-editing/prototypes/roi_overnight/select28.py)
 
 ## 4　12 月 28 日上午的复核解决了哪些问题
 
@@ -173,11 +173,11 @@
 
 ## 5　接手入口
 
-实验记录中的 `2ba09a2` 是原云工作区的本地提交，本次补交文档时 GitHub `main` 的基准为 `d9d0a7a`。下表中的 `/workspace/` 指原云工作区，`/FLIC/` 指 Bitahub 挂载盘。新工作区不会自动带入这些归档。
+实验记录中的 `2ba09a2` 是原云工作区的本地提交。GitHub `main` 已在 `0caf014` 收录从服务器取回的策略代码。下文以链接标记仓库内可读的文件，其他路径指实验归档。下表中的 `/workspace/` 指原云工作区，`/FLIC/` 指 Bitahub 挂载盘。新工作区不会自动带入这些归档。
 
 | 用途 | 云电脑文件或服务器路径 |
 |---|---|
-| S24、R2、R4 共用编码器 | `/workspace/FTIC-L-dynamic-encoder.zip`，进入 `ftic-dynamic/` 后按单图运行说明（`experiments/code-editing/docs/deploy_dynamic.md`）操作。需另备 FTIC-L 主干和预测掩码或检测器 |
+| S24、R2、R4 共用编码器 | `/workspace/FTIC-L-dynamic-encoder.zip`，进入 `ftic-dynamic/` 后按[单图运行说明](experiments/code-editing/docs/deploy_dynamic.md)操作。需另备 FTIC-L 主干和预测掩码或检测器 |
 | 动态策略包内的三份参数 | `dynamic-1227/linear/grpo_best.pt`、`dynamic-1227/spatial/world.pt`、`overnight-1227/impulse/impulses16.pt` |
 | G32 教师 | `/workspace/FTIC-L-encoder-1227.zip` 内的 `ftic-policy/overnight-1227/actor_exact/grpo_best.pt`。与动态策略的同名文件分开加载 |
 | 旧学生 P | `/workspace/FTIC-DAgger-GRPO-1228-P.pt`，服务器 `/FLIC/distill-z1/roi-markov-1227/g32-v1/stop/chosen.pt` |
@@ -185,7 +185,7 @@
 | 两轮验证选择 N02 E16 | `/workspace/FTIC-DAgger-R2-1228-validation.pt`，服务器 `/FLIC/distill-z1/roi-random-grpo-1228/primary/N02/policy/epoch_016.pt` |
 | 两轮 DAgger 便携包 | `/workspace/FTIC-DAgger-R2-1228.zip`，包内 `FTIC-R2/weights/P.pt` 和 `FTIC-R2/weights/N02E16.pt` 对应上述两份学生 |
 | 两轮 DAgger 复核 | `/workspace/FTIC-DAgger-R2-1228-research.tar.xz`，配套复核说明（`experiments/code-editing/prototypes/roi_recovery/REPRODUCE.md`）。文件名的 R2 表示两轮 DAgger，与第 1 节的 R2 无关 |
-| 停止头补测 | `/workspace/FTIC-DAgger-epoch-stop-1228.zip`，服务器 `/FLIC/distill-z1/roi-random-grpo-1228/primary/stop0950/`，见复核说明（`experiments/code-editing/prototypes/roi_epoch_stop/README.md`） |
+| 停止头补测 | `/workspace/FTIC-DAgger-epoch-stop-1228.zip`，服务器 `/FLIC/distill-z1/roi-random-grpo-1228/primary/stop0950/`，见[原补测脚本](experiments/code-editing/prototypes/roi_epoch_stop/server.py)和[运行条件](experiments/code-editing/docs/policy_checkout.md) |
 
 以下 SHA-256 来自原云工作区对三份策略文件的核验，取回权重后可据此检查版本。
 
@@ -197,4 +197,4 @@ b940b4f8540a5ae08f7ca987e79cdf36ee4159c75481a5a03ca1f5fff7165b13  dynamic-1227/l
 
 ### 尚未做的下一项实验
 
-最近讨论的是保留 R4 的分轮修正能力，同时减少真实重建。可先固定 4 × 8 步、动作网络、模板和逐图字节上限，比较原 R4 与只保留首尾两次重建的版本。后者每轮仍更新真实整数，用预测响应更新中间误差，并明确如何替代原先依赖真实重建的轮间选点。建议先在开发图记录各轮动作、误差估计偏差、真实回退率和耗时，再决定是否训练。**这项改动尚未实现或测量。** 本次只整理交接，没有改动推理、训练或部署权重。
+最近讨论的是保留 R4 的分轮修正能力，同时减少真实重建。可先固定 4 × 8 步、动作网络、模板和逐图字节上限，比较原 R4 与只保留首尾两次重建的版本。后者每轮仍更新真实整数，用预测响应更新中间误差，并明确如何替代原先依赖真实重建的轮间选点。建议先在开发图记录各轮动作、误差估计偏差、真实回退率和耗时，再决定是否训练。**这项改动尚未实现或测量。** 本次同步保留了原始训练和推理实现，未更改部署权重。
