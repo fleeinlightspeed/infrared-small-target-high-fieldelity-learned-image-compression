@@ -12,6 +12,7 @@
 | 已有 ROI 模型、预测框对照 | [代码](experiments/roi/) · [结果](results/roi/) |
 | A 到 S 的训练和 T 到 Z 的编码实验 | [FTIC](experiments/FTIC/) · [阶段结果](results/PQ/summary.csv) · [编码消融](results/night/summary.csv) |
 | 论文方法迁移、少步优化与无搜索残差 | [代码和复跑提示](experiments/code-editing/README.md) · [结果](results/) |
+| 待验证的潜变量修正方案 | [离散流匹配的两条路线、论文依据与验证计划](experiments/code-editing/docs/discrete_flow_matching.md) |
 | 文献整理 | [文献筛选](references/ROI-ranking.md) · [论文来源与复现边界](experiments/code-editing/docs/sources.md) |
 
 ## 先做离线复核
