@@ -1,0 +1,162 @@
+[
+  {
+    "name": "S24_roi_ref",
+    "mode": "roi",
+    "observation": "measured",
+    "policy": "S24"
+  },
+  {
+    "name": "S24_roi_one",
+    "mode": "roi",
+    "observation": "initial",
+    "policy": "S24"
+  },
+  {
+    "name": "S24_roi_zero_proxy",
+    "mode": "roi",
+    "observation": "zero",
+    "policy": "S24",
+    "predictor": "reduced-1228a/proxy/proxy.pt",
+    "sha256": "2b39fab2472c1a8e22bcef6afe7b2856db7128823eb52a9f44b69ff317480fd1"
+  },
+  {
+    "name": "S24_roi_adapt50",
+    "mode": "roi",
+    "observation": "adaptive",
+    "policy": "S24",
+    "predictor": "reduced-1228a/proxy/proxy.pt",
+    "sha256": "2b39fab2472c1a8e22bcef6afe7b2856db7128823eb52a9f44b69ff317480fd1",
+    "area_power": 0.5,
+    "threshold": 29.182049392671797
+  },
+  {
+    "name": "R2_roi_ref",
+    "mode": "roi",
+    "observation": "measured",
+    "policy": "R2"
+  },
+  {
+    "name": "R2_roi_one",
+    "mode": "roi",
+    "observation": "initial",
+    "policy": "R2"
+  },
+  {
+    "name": "R2_roi_zero_split",
+    "mode": "roi",
+    "observation": "zero",
+    "policy": "R2",
+    "predictor": "reduced-1228tex/split/proxy.pt",
+    "sha256": "4e8b324a6139423a8ee20075a09fe26431b602c2a250c4326ca5ddd8eeccabb9",
+    "refiner": "reduced-1228tex/delta/delta.pt",
+    "refiner_sha256": "469871d82d497b4b4b40b1f5ce6ea38f5ded80e3655fffc83ea72f35a492a8d7"
+  },
+  {
+    "name": "R2_roi_two",
+    "mode": "roi",
+    "observation": "initial",
+    "policy": "R2",
+    "refresh": [
+      1
+    ]
+  },
+  {
+    "name": "R4_roi_ref",
+    "mode": "roi",
+    "observation": "measured",
+    "policy": "R4"
+  },
+  {
+    "name": "R4_roi_one",
+    "mode": "roi",
+    "observation": "initial",
+    "policy": "R4"
+  },
+  {
+    "name": "R4_roi_zero_scaled",
+    "mode": "roi",
+    "observation": "zero",
+    "policy": "R4",
+    "predictor": "reduced-1228tex/gain/scaled.pt",
+    "sha256": "8bcdd207ae2e6f7ebab2334a0be81d675f25c7841d36de485d0b6423fd348472",
+    "refiner": "reduced-1228tex/delta/delta.pt",
+    "refiner_sha256": "469871d82d497b4b4b40b1f5ce6ea38f5ded80e3655fffc83ea72f35a492a8d7"
+  },
+  {
+    "name": "R4_roi_two",
+    "mode": "roi",
+    "observation": "initial",
+    "policy": "R4",
+    "refresh": [
+      2
+    ]
+  },
+  {
+    "name": "R4_roi_three",
+    "mode": "roi",
+    "observation": "initial",
+    "policy": "R4",
+    "refresh": [
+      1,
+      3
+    ]
+  },
+  {
+    "name": "R4_roi_three_blocks",
+    "mode": "roi",
+    "observation": "initial",
+    "policy": "R4",
+    "refresh": [
+      1,
+      2
+    ],
+    "periods": [
+      8,
+      16,
+      8
+    ]
+  },
+  {
+    "name": "R4_roi_four",
+    "mode": "roi",
+    "observation": "initial",
+    "policy": "R4",
+    "refresh": [
+      1,
+      2,
+      3
+    ]
+  },
+  {
+    "name": "R4_roi_one_joint",
+    "mode": "roi",
+    "observation": "initial",
+    "policy": "R4",
+    "refiner": "reduced-1228tex/delta/delta.pt",
+    "refiner_sha256": "469871d82d497b4b4b40b1f5ce6ea38f5ded80e3655fffc83ea72f35a492a8d7"
+  },
+  {
+    "name": "R4_roi_adapt25",
+    "mode": "roi",
+    "observation": "adaptive",
+    "policy": "R4",
+    "predictor": "reduced-1228tex/gain/scaled.pt",
+    "sha256": "8bcdd207ae2e6f7ebab2334a0be81d675f25c7841d36de485d0b6423fd348472",
+    "refiner": "reduced-1228tex/delta/delta.pt",
+    "refiner_sha256": "469871d82d497b4b4b40b1f5ce6ea38f5ded80e3655fffc83ea72f35a492a8d7",
+    "area_power": 0.5,
+    "threshold": 39.9799294619691
+  },
+  {
+    "name": "R4_roi_adapt50",
+    "mode": "roi",
+    "observation": "adaptive",
+    "policy": "R4",
+    "predictor": "reduced-1228tex/gain/scaled.pt",
+    "sha256": "8bcdd207ae2e6f7ebab2334a0be81d675f25c7841d36de485d0b6423fd348472",
+    "refiner": "reduced-1228tex/delta/delta.pt",
+    "refiner_sha256": "469871d82d497b4b4b40b1f5ce6ea38f5ded80e3655fffc83ea72f35a492a8d7",
+    "area_power": 0.5,
+    "threshold": 27.26248588795678
+  }
+]

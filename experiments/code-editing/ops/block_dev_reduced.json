@@ -1,0 +1,178 @@
+[
+  {
+    "name": "B1_24",
+    "mode": "blocks",
+    "policy": "R4",
+    "programs": [
+      [
+        24
+      ]
+    ],
+    "thresholds": [],
+    "area_power": 0
+  },
+  {
+    "name": "B2_8_24",
+    "mode": "blocks",
+    "policy": "R4",
+    "programs": [
+      [
+        8,
+        24
+      ]
+    ],
+    "thresholds": [],
+    "area_power": 0
+  },
+  {
+    "name": "B2_12_20",
+    "mode": "blocks",
+    "policy": "R4",
+    "programs": [
+      [
+        12,
+        20
+      ]
+    ],
+    "thresholds": [],
+    "area_power": 0
+  },
+  {
+    "name": "B2_16_16",
+    "mode": "blocks",
+    "policy": "R4",
+    "programs": [
+      [
+        16,
+        16
+      ]
+    ],
+    "thresholds": [],
+    "area_power": 0
+  },
+  {
+    "name": "B2_20_12",
+    "mode": "blocks",
+    "policy": "R4",
+    "programs": [
+      [
+        20,
+        12
+      ]
+    ],
+    "thresholds": [],
+    "area_power": 0
+  },
+  {
+    "name": "B2_24_8",
+    "mode": "blocks",
+    "policy": "R4",
+    "programs": [
+      [
+        24,
+        8
+      ]
+    ],
+    "thresholds": [],
+    "area_power": 0
+  },
+  {
+    "name": "B3_11_11_10",
+    "mode": "blocks",
+    "policy": "R4",
+    "programs": [
+      [
+        11,
+        11,
+        10
+      ]
+    ],
+    "thresholds": [],
+    "area_power": 0
+  },
+  {
+    "name": "B3_16_8_8",
+    "mode": "blocks",
+    "policy": "R4",
+    "programs": [
+      [
+        16,
+        8,
+        8
+      ]
+    ],
+    "thresholds": [],
+    "area_power": 0
+  },
+  {
+    "name": "B3_8_16_8",
+    "mode": "blocks",
+    "policy": "R4",
+    "programs": [
+      [
+        8,
+        16,
+        8
+      ]
+    ],
+    "thresholds": [],
+    "area_power": 0
+  },
+  {
+    "name": "B3_8_8_16",
+    "mode": "blocks",
+    "policy": "R4",
+    "programs": [
+      [
+        8,
+        8,
+        16
+      ]
+    ],
+    "thresholds": [],
+    "area_power": 0
+  },
+  {
+    "name": "B3_8_12_12",
+    "mode": "blocks",
+    "policy": "R4",
+    "programs": [
+      [
+        8,
+        12,
+        12
+      ]
+    ],
+    "thresholds": [],
+    "area_power": 0
+  },
+  {
+    "name": "B3_12_12_8",
+    "mode": "blocks",
+    "policy": "R4",
+    "programs": [
+      [
+        12,
+        12,
+        8
+      ]
+    ],
+    "thresholds": [],
+    "area_power": 0
+  },
+  {
+    "name": "B4_8_8_8_8",
+    "mode": "blocks",
+    "policy": "R4",
+    "programs": [
+      [
+        8,
+        8,
+        8,
+        8
+      ]
+    ],
+    "thresholds": [],
+    "area_power": 0
+  }
+]

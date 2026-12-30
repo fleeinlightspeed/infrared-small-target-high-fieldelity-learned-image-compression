@@ -1,0 +1,21 @@
+{
+ "cases": [
+  {
+   "side": 256,
+   "passes": 4,
+   "edits": 32,
+   "choices": 32,
+   "committed_paths": 4
+  },
+  {
+   "side": 512,
+   "passes": 4,
+   "edits": 32,
+   "choices": 32,
+   "committed_paths": 4
+  }
+ ],
+ "synthesis": false,
+ "matched256": true,
+ "simulated": true
+}

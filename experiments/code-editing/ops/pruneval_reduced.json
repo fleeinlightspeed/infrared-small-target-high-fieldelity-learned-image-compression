@@ -1,0 +1,17 @@
+[
+  {
+    "name": "S24_prune",
+    "policy": "S24",
+    "mode": "prune"
+  },
+  {
+    "name": "R2_prune",
+    "policy": "R2",
+    "mode": "prune"
+  },
+  {
+    "name": "R4_prune",
+    "policy": "R4",
+    "mode": "prune"
+  }
+]

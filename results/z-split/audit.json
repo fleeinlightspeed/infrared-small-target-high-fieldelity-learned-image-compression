@@ -1,0 +1,90 @@
+{
+  "status": "PASS",
+  "train_images": 16,
+  "train_states": 223,
+  "teacher_candidates": 32112,
+  "seed": 122843,
+  "updates_each": 280,
+  "source": "818bb9d6615bbcb566ee83335c9b5dbfd29a5042c2bbe50698c311d25384a8ca",
+  "control": {
+    "max_training_loss_error": 4.114228913110196e-07,
+    "online_negative_labels": 8920,
+    "gradient_norms": {
+      "actor": {
+        "positive": 280,
+        "minimum": 0.8128101825714111,
+        "maximum": 8.092588424682617,
+        "median": 2.090767502784729,
+        "clipped": 14
+      },
+      "split": {
+        "positive": 0,
+        "minimum": 0.0,
+        "maximum": 0.0,
+        "median": 0.0,
+        "clipped": 0
+      }
+    }
+  },
+  "joint": {
+    "max_training_loss_error": 3.8714213301815903e-07,
+    "online_negative_labels": 8920,
+    "gradient_norms": {
+      "actor": {
+        "positive": 280,
+        "minimum": 0.7989481091499329,
+        "maximum": 8.161145210266113,
+        "median": 2.0510693788528442,
+        "clipped": 10
+      },
+      "split": {
+        "positive": 280,
+        "minimum": 0.12388274818658829,
+        "maximum": 9.683908462524414,
+        "median": 3.931608200073242,
+        "clipped": 268
+      }
+    }
+  },
+  "first_score_gap": 5.841255187988281e-06,
+  "parameter_changes": {
+    "kernel": {
+      "count": 49152,
+      "changed": 49152,
+      "l2": 0.32598742997882474,
+      "relative_l2": 0.028406649946085966
+    },
+    "anchor": {
+      "count": 218661,
+      "changed": 0,
+      "l2": 0.0,
+      "relative_l2": 0.0
+    },
+    "bias_head": {
+      "count": 77761,
+      "changed": 77761,
+      "l2": 0.306768888174745,
+      "relative_l2": 0.02810110202483836
+    },
+    "project": {
+      "count": 245760,
+      "changed": 199679,
+      "l2": 0.6019370560837939,
+      "relative_l2": 0.06259848885823566
+    },
+    "residual_head": {
+      "count": 218689,
+      "changed": 218689,
+      "l2": 0.534928431880774,
+      "relative_l2": 0.03865805117297486
+    }
+  },
+  "hold": {
+    "images": 8,
+    "states": 128,
+    "candidates": 18432,
+    "verified_decisions": 512,
+    "max_distortion_inversion_error": 0.0002835020559075474,
+    "max_paired_error": 1.4432899320127035e-15
+  }
+}

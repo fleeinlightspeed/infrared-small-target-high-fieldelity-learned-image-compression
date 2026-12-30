@@ -1,0 +1,193 @@
+{
+  "split": {
+    "train": 583,
+    "dev": 64,
+    "val": 16,
+    "test": 664
+  },
+  "disjoint": true,
+  "matched_source_references": 474,
+  "manifest_sha256": "7b1277a7ce7cd46964041b73a4a474973d84ee778e4f230db5c53ddb3ede7ade",
+  "files": {
+    "reduced-1228/bhold/config.json": {
+      "phase": "hold",
+      "images": 64,
+      "source_count": 15
+    },
+    "reduced-1228/fasthold/config.json": {
+      "phase": "hold",
+      "images": 64,
+      "source_count": 15
+    },
+    "reduced-1228/fastval/config.json": {
+      "phase": "val",
+      "images": 16,
+      "source_count": 15
+    },
+    "reduced-1228/hold3/config.json": {
+      "phase": "hold",
+      "images": 64,
+      "source_count": 6
+    },
+    "reduced-1228/linhold/config.json": {
+      "phase": "hold",
+      "images": 64,
+      "source_count": 15
+    },
+    "reduced-1228/sh/config.json": {
+      "phase": "hold",
+      "images": 64,
+      "source_count": 12
+    },
+    "reduced-1228/sv/config.json": {
+      "phase": "val",
+      "images": 16,
+      "source_count": 12
+    },
+    "reduced-1228/test664/config.json": {
+      "phase": "test",
+      "images": 664,
+      "source_count": 15
+    },
+    "reduced-1228/val3/config.json": {
+      "phase": "val",
+      "images": 16,
+      "source_count": 6
+    },
+    "reduced-1228/bands2/fit.json": {
+      "phase": "fit",
+      "images": 583,
+      "source_count": 1
+    },
+    "reduced-1228/linear/fit.json": {
+      "phase": "fit",
+      "images": 583,
+      "source_count": 1
+    },
+    "reduced-1228/proxy/fit.json": {
+      "phase": "fit",
+      "images": 583,
+      "source_count": 1
+    },
+    "reduced-followup/area664/config.json": {
+      "phase": "test",
+      "images": 664,
+      "source_count": 17
+    },
+    "reduced-followup/blockhold/config.json": {
+      "phase": "hold",
+      "images": 64,
+      "source_count": 15
+    },
+    "reduced-followup/blockval/config.json": {
+      "phase": "val",
+      "images": 16,
+      "source_count": 15
+    },
+    "reduced-followup/dhold/config.json": {
+      "phase": "hold",
+      "images": 64,
+      "source_count": 17
+    },
+    "reduced-followup/follow664/config.json": {
+      "phase": "test",
+      "images": 664,
+      "source_count": 20
+    },
+    "reduced-followup/gain664/config.json": {
+      "phase": "test",
+      "images": 664,
+      "source_count": 19
+    },
+    "reduced-followup/gainhold/config.json": {
+      "phase": "hold",
+      "images": 64,
+      "source_count": 19
+    },
+    "reduced-followup/gainval/config.json": {
+      "phase": "val",
+      "images": 16,
+      "source_count": 19
+    },
+    "reduced-followup/marginhold/config.json": {
+      "phase": "hold",
+      "images": 64,
+      "source_count": 19
+    },
+    "reduced-followup/marginval/config.json": {
+      "phase": "val",
+      "images": 16,
+      "source_count": 19
+    },
+    "reduced-followup/pruneval/config.json": {
+      "phase": "val",
+      "images": 16,
+      "source_count": 15
+    },
+    "reduced-followup/roi664/config.json": {
+      "phase": "test",
+      "images": 664,
+      "source_count": 22
+    },
+    "reduced-followup/roihold/config.json": {
+      "phase": "hold",
+      "images": 64,
+      "source_count": 22
+    },
+    "reduced-followup/roival/config.json": {
+      "phase": "val",
+      "images": 16,
+      "source_count": 22
+    },
+    "reduced-followup/routeval/config.json": {
+      "phase": "val",
+      "images": 16,
+      "source_count": 19
+    },
+    "reduced-followup/sparse664/config.json": {
+      "phase": "test",
+      "images": 664,
+      "source_count": 22
+    },
+    "reduced-followup/stable664/config.json": {
+      "phase": "test",
+      "images": 664,
+      "source_count": 21
+    },
+    "reduced-followup/texhold/config.json": {
+      "phase": "hold",
+      "images": 64,
+      "source_count": 15
+    },
+    "reduced-followup/zhold/config.json": {
+      "phase": "hold",
+      "images": 64,
+      "source_count": 18
+    },
+    "reduced-followup/delta/fit.json": {
+      "phase": "fit",
+      "images": 583,
+      "source_count": 1
+    },
+    "reduced-followup/gain/fit.json": {
+      "phase": "fit",
+      "images": 583,
+      "source_count": 1
+    },
+    "reduced-followup/latent/fit.json": {
+      "phase": "fit",
+      "images": 583,
+      "source_count": 1
+    },
+    "reduced-followup/split/fit.json": {
+      "phase": "fit",
+      "images": 583,
+      "source_count": 1
+    },
+    "reduced-followup/tex/fit.json": {
+      "phase": "fit",
+      "images": 583,
+      "source_count": 1
+    }
+  }
+}

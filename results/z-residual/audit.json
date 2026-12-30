@@ -1,0 +1,62 @@
+{
+  "status": "PASS",
+  "distinct": 124,
+  "states": 128,
+  "candidates": 18432,
+  "fixed": 127,
+  "replayed_choices": 768,
+  "historical_choices": 256,
+  "max_deviation": {
+    "true_price_identity": 0.00014648437490905053,
+    "projected_gain": 4.40063477071817e-05,
+    "only_linear_change_AB": 4.791259766534495e-05,
+    "psnr": 0.0008077715198950841,
+    "deltas": 3.50774873147941e-07,
+    "roi": 1.5291296612401917e-06,
+    "curvature": 1.8822076519597886e-07,
+    "parent_energy": 1.580176309801118e-07,
+    "parent_replay": 0.0194091796875,
+    "original_features": 0.000476837158203125,
+    "original_rule": 0.0002809762954711914,
+    "estimated_price": 1.1185954399195452e-05,
+    "averages": 1.7763568394002505e-15,
+    "intervals": 1.7763568394002505e-15
+  },
+  "near_threshold": {
+    "d_within_replay_gap": 3,
+    "late_d_within_replay_gap": 2
+  },
+  "first_step_descriptive": {
+    "A_mae": 17.528328420756022,
+    "B_mae": 12.58322527699056,
+    "C_mae": 12.603350711190918,
+    "A_accuracy": 0.7178819444444444,
+    "B_accuracy": 0.8012152777777778,
+    "C_accuracy": 0.8029513888888888,
+    "direct_A_gain": 93.71260976791382,
+    "direct_B_gain": 103.2986044883728,
+    "direct_C_gain": 103.2986044883728,
+    "actor_A_gain": 106.5163722038269,
+    "actor_B_gain": 109.96567869186401,
+    "actor_C_gain": 109.96567869186401
+  },
+  "previous_modules": {
+    "gain": {
+      "sha256": "8bcdd207ae2e6f7ebab2334a0be81d675f25c7841d36de485d0b6423fd348472",
+      "source": "0bf481ba977acaa5f9f6a745e9bd3676751ca0582e773bb40ccea324e8bfba09",
+      "train": 583,
+      "dev": 64,
+      "dev_overlap": 8,
+      "factor": 0.9271271228790283,
+      "ratio_before": 0.35893118381500244,
+      "ratio_after": 0.35494598746299744
+    },
+    "delta": {
+      "sha256": "469871d82d497b4b4b40b1f5ce6ea38f5ded80e3655fffc83ea72f35a492a8d7",
+      "source": "0aac400dae047d1649a034c0719d9e6657991fe40ed0aa4146980159a15edef4",
+      "train": 583,
+      "dev": 64,
+      "dev_overlap": 8
+    }
+  }
+}

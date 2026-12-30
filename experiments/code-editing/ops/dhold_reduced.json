@@ -1,0 +1,86 @@
+[
+  {
+    "name": "S24_joint_initial",
+    "policy": "S24",
+    "mode": "initial",
+    "refresh": [],
+    "refiner": "reduced-1228tex/delta/delta.pt",
+    "refiner_sha256": "469871d82d497b4b4b40b1f5ce6ea38f5ded80e3655fffc83ea72f35a492a8d7"
+  },
+  {
+    "name": "R2_joint_initial_1",
+    "policy": "R2",
+    "mode": "initial",
+    "refresh": [
+      1
+    ],
+    "refiner": "reduced-1228tex/delta/delta.pt",
+    "refiner_sha256": "469871d82d497b4b4b40b1f5ce6ea38f5ded80e3655fffc83ea72f35a492a8d7"
+  },
+  {
+    "name": "R2_joint_endpoints",
+    "policy": "R2",
+    "mode": "endpoints",
+    "refresh": [],
+    "refiner": "reduced-1228tex/delta/delta.pt",
+    "refiner_sha256": "469871d82d497b4b4b40b1f5ce6ea38f5ded80e3655fffc83ea72f35a492a8d7"
+  },
+  {
+    "name": "R4_joint_initial",
+    "policy": "R4",
+    "mode": "initial",
+    "refresh": [],
+    "refiner": "reduced-1228tex/delta/delta.pt",
+    "refiner_sha256": "469871d82d497b4b4b40b1f5ce6ea38f5ded80e3655fffc83ea72f35a492a8d7"
+  },
+  {
+    "name": "R4_joint_endpoints",
+    "policy": "R4",
+    "mode": "endpoints",
+    "refresh": [],
+    "refiner": "reduced-1228tex/delta/delta.pt",
+    "refiner_sha256": "469871d82d497b4b4b40b1f5ce6ea38f5ded80e3655fffc83ea72f35a492a8d7"
+  },
+  {
+    "name": "R4_joint_initial_2",
+    "policy": "R4",
+    "mode": "initial",
+    "refresh": [
+      2
+    ],
+    "refiner": "reduced-1228tex/delta/delta.pt",
+    "refiner_sha256": "469871d82d497b4b4b40b1f5ce6ea38f5ded80e3655fffc83ea72f35a492a8d7"
+  },
+  {
+    "name": "R4_joint_endpoints_2",
+    "policy": "R4",
+    "mode": "endpoints",
+    "refresh": [
+      2
+    ],
+    "refiner": "reduced-1228tex/delta/delta.pt",
+    "refiner_sha256": "469871d82d497b4b4b40b1f5ce6ea38f5ded80e3655fffc83ea72f35a492a8d7"
+  },
+  {
+    "name": "R4_joint_initial_13",
+    "policy": "R4",
+    "mode": "initial",
+    "refresh": [
+      1,
+      3
+    ],
+    "refiner": "reduced-1228tex/delta/delta.pt",
+    "refiner_sha256": "469871d82d497b4b4b40b1f5ce6ea38f5ded80e3655fffc83ea72f35a492a8d7"
+  },
+  {
+    "name": "R4_joint_endpoints_13",
+    "policy": "R4",
+    "mode": "endpoints",
+    "refresh": [
+      1,
+      3
+    ],
+    "refiner": "reduced-1228tex/delta/delta.pt",
+    "refiner_sha256": "469871d82d497b4b4b40b1f5ce6ea38f5ded80e3655fffc83ea72f35a492a8d7"
+  }
+]

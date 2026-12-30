@@ -2,7 +2,13 @@
 
 本项目研究在实际压缩码率接近基线时，如何提高红外小目标的重建质量。实验以工程中的 FTIC 模型为主，关注目标、背景和下游检测，也记录编码与解码的成本。
 
-**12 月 28 日更新**　从 [S24、R2、R4 与 DAgger 交接](HANDOFF_S24_R2_R4_DAgger_2026-12-28.md) 和 [源码、测试及运行入口](experiments/code-editing/docs/policy_checkout.md) 开始。12 月 26 日及以前的实验见 [原交接](HANDOFF.md)。
+**逐步残差预测**　[完整 GainProxy 与初始预测加 Delta 的冻结对照](results/z-full-gain/README.md) · [逐图结果与计时图](results/z-full-gain/comparison.png)。此项使用固定 Z 父状态，不含新训练或最终文件评测。
+
+**训练与推理消融**　[周末以来的配对复盘](results/strategy-review-1228/README.md) · [一页图](results/strategy-review-1228/effects.png) · [离线对照页](results/strategy-review-1228/index.html) · [Z 学生的 SplitProxy 联合训练](results/z-split/README.md)。复盘分别报告真实交付文件的目标 PSNR 和固定 Z 状态的单步收益。
+
+**编码端重建次数**　以 [最新实测和建议](results/reduced-followup/ROI.md) 为准，另见 [交接](HANDOFF_S24_R2_R4_reduced_2026-12-28.md)、[单图运行](experiments/code-editing/docs/reduced_followup.md) 和 [CPU 复核](results/reduced-followup/INDEX.md)。只从 Git 获取源码时不包含本轮模型权重，复核材料可从完整实验归档恢复。
+
+**前一阶段**　从 [S24、R2、R4 与 DAgger 交接](HANDOFF_S24_R2_R4_DAgger_2026-12-28.md) 和 [源码、测试及运行入口](experiments/code-editing/docs/policy_checkout.md) 开始。12 月 26 日及以前的实验见 [原交接](HANDOFF.md)。
 
 ## 工作入口
 

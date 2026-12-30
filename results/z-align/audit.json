@@ -1,0 +1,32 @@
+{
+  "packets": 16,
+  "extra": 27638,
+  "reused": 4474,
+  "fit_changed_noop": 18,
+  "fit_no_op": 0,
+  "fit_states": 223,
+  "hold_changed_noop": 6,
+  "hold_no_op": 0,
+  "hold_states": 128,
+  "per_image_delta": [
+    1.0958452224731445,
+    68.7247428894043,
+    1.6524972915649414,
+    24.36979341506958,
+    3.1100363731384277,
+    9.626482963562012,
+    -0.004633188247680664,
+    12.32606029510498
+  ],
+  "n_improved": 7,
+  "mean_delta": 15.112603157758713,
+  "median_delta": 6.36825966835022,
+  "sha256_fit": {
+    "fit.json": "2d5798b68eda65f291aef975e7fedafd7b72ec961267f4bd20062be8f38d83fb",
+    "hold.csv": "fa70bb7c8fe6b986567b01c96d9186f660bf47eecad80d61ceb38cd2ddb0c4ae",
+    "states.csv": "780670964a2e44b0225244cdd4aad96ee80c41d9e39cc90b688f8cebf49e2539",
+    "student.pt": "c75bc4806d062279269b55e6a18afbde6bd7c404e38da232d1ac3e3bfec8ca59",
+    "summary.json": "825c50d32507c5125715e1e74ecfeaeb4bd27228b11e5da9b4726d3dd6523b8f",
+    "values_sha.json": "743f444306b363bd7a671824cdbcc8dab5c27b784b25ab43e3024445e1ec55a2"
+  }
+}

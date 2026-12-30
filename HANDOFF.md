@@ -1,5 +1,15 @@
 # 工作交接｜红外小目标压缩
 
+> **逐状态残差预实验（北京时间 2026-12-29）**　[完整 GainProxy 对照](results/z-full-gain/README.md)已完成。8 张开发图、128 个固定 Z 决策位置。原始 GainProxy + 逐步 Delta 与逐步完整 GainProxy 的后半程平均单步收益分别为 −0.82 和 −1.83，差值区间跨零。16 步残差模块估计耗时分别为 18.99 和 37.04 毫秒。保留原方案，未改默认权重。这个对照没有让学生自主推进，也没有直接测试每 8 步才更新一次的 R4。
+
+> **最新复盘（北京时间 2026-12-29）**　从[训练与推理措施对照](results/strategy-review-1228/README.md)或[一页图](results/strategy-review-1228/effects.png)开始。当前两次实测 R4 在 664 张历史测试图上为 +4.872 dB。DAgger、分块 GRPO 和 Z 学生没有进入这套权重。[SplitProxy 联合训练](results/z-split/README.md)已完成，结论限于 8 张开发图上的固定 Z 状态。保留 GainProxy 和 Delta 作为零次 R4 基线，未更换默认权重。复盘只使用已有结果，未排队新实验。
+
+> **实验节奏与分段 GRPO**　后续一次只做一个实验，先定义问题和停止条件，做完立即同步核验、分析并汇报，再和用户决定下一步。不要自动续训或按旧计划连跑。见 [R4 分段 GRPO 进度与结论](results/r4-block-grpo/README.md) 和 [修改学习流程复查](results/r4-block-grpo/REVIEW.md)。A1、A2、A4 已复核，A3 只确认至第 8 轮，B 组未启动。阶段复核命令为 `python3 experiments/code-editing/ops/recheck_block_grpo.py results/r4-block-grpo --phase progress`。
+
+> **减少重建的前期实验**　[减少编码端重建的交接](HANDOFF_S24_R2_R4_reduced_2026-12-28.md) · [取消全图门槛后的实测](results/reduced-followup/ROI.md) · [复核入口](results/reduced-followup/INDEX.md)。先读这三份，下面 12 月 26 日的任务状态只作历史参考。
+>
+> **新会话接续**　先运行 `python3 experiments/code-editing/ops/recheck_reduced.py results --primary-only`，从逐图记录重算当前方案并核对源码、配置与数据划分。缺文件时查阅 12 月 28 日交接中的归档位置。不要将缺少本地结果当成训练未完成。交接材料中不保存登录凭据。
+
 > **后续交接**　12 月 27 至 28 日的潜变量策略已单独归档，见 [S24、R2、R4 与 DAgger](HANDOFF_S24_R2_R4_DAgger_2026-12-28.md) 以及 [代码复核入口](experiments/code-editing/docs/policy_checkout.md)。以下保留 12 月 26 日的历史状态。
 
 更新于 2026-12-26，时间统一使用 UTC。给下一次接手实验的对话。代码和第一批结果自提交 `b9a5215` 起可用。当前文档和后续结果请以 GitHub `main` 最新版本为准。

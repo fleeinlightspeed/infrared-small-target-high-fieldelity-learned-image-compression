@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'">
+<title>FTIC-L 复现实验 · 逐图比较</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#1c3544;background:#f3f6f7;font:15px/1.6 system-ui,"Noto Sans CJK SC",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1240px;padding:26px clamp(12px,3vw,40px) 44px;margin:auto}
+header{border-top:4px solid #087574;padding:16px 0 18px}h1,h2,p{margin:0}h1{font-size:clamp(22px,4vw,33px);letter-spacing:-.03em}h2{font-size:19px;margin-bottom:7px}
+p,.muted,small{color:#526979}small{font-size:13px}.tag{font-size:12px;letter-spacing:.09em;color:#087574;font-weight:bold}
+.panel{background:white;border:1px solid #dae4e8;border-radius:12px;margin:0 0 16px;padding:20px}
+.row{display:flex;align-items:end;flex-wrap:wrap;gap:12px}label{display:flex;flex-direction:column;gap:6px;min-width:0;color:#475e70;font-size:13px}select,input,button{color:inherit;background:#fff;border-radius:7px;border:1px solid #afc2cc;padding:9px;font:inherit;min-width:0;max-width:100%}
+select{max-width:100%;text-overflow:ellipsis}button{cursor:pointer;color:#046564;font-weight:600}button:hover,tr.pick:hover{background:#eff8f6}
+:focus-visible{outline:3px solid #dc893a;outline-offset:2px}.grow{flex:1 1 240px;max-width:100%}
+.stats{margin:21px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.stats div{padding:10px 14px;border-left:3px solid #dbe7e9}
+.stats b{display:block;font-size:clamp(20px,2.4vw,28px);line-height:1.3}.stats div:first-child{border-color:#087574}.pos{color:#066e67}.neg{color:#a44220}
+.explain{margin-top:12px;line-height:1.75;padding:12px 16px;border-radius:8px;background:#f4f7f8;overflow-wrap:anywhere}
+.list{overflow:auto;max-height:520px;margin-top:8px}table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;white-space:nowrap}
+td,th{padding:8px 10px;text-align:right;border-bottom:1px solid #e5ebee}td:first-child,th:first-child,td.name,th.name{text-align:left}
+th{position:sticky;top:0;background:#edf3f4;font-weight:600;z-index:2}td.name{min-width:160px;max-width:380px;white-space:normal}
+tr.active{background:#dff3ee}tr.pick{cursor:pointer}tr.pick button{font-size:13px;padding:4px 7px;border-color:transparent;background:transparent}
+details summary{cursor:pointer;letter-spacing:.02em;font-size:15px;font-weight:bold}details p{margin-top:10px}
+.hint{margin-top:8px;font-size:13px}#swatches{display:flex;gap:2px;align-items:stretch;height:14px}#swatches div{border-radius:3px}
+#count{margin-left:auto;align-self:center}.metric{font-size:12px;white-space:nowrap}#dist{margin:4px 0 0;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+@media(max-width:730px){.panel{padding:13px}.stats{grid-template-columns:1fr 1fr}.stats div{padding:8px 10px}.grow{flex:1 1 100%}td,th{padding:6px}.row{gap:8px}}
+</style></head><body><main>
+<header><div class="tag">FTIC-L　/　逐图核验</div><h1>哪一步带来了目标重建增益？</h1><p id="intro"></p></header>
+<section class="panel"><div class="row" style="margin-bottom:12px"><label class="grow">按问题查看<select id="preset"></select></label></div><div class="row"><label>图像划分<select id="split"><option value="test">664 张历史测试</option><option value="hold">64 张开发</option></select></label><label class="grow">当前方案<select id="arm"></select></label><button id="swap" title="交换两组" aria-label="交换两组">⇄</button><label class="grow">对照方案<select id="base"></select></label></div>
+<div id="stats" class="stats" aria-live="polite"></div><div id="swatches"></div><div id="dist"></div><p class="hint" id="sizes"></p><p id="band" class="hint"></p><p id="quality" class="hint"></p><div class="explain" id="decision"></div>
+<details style="margin-top:14px"><summary>查看逐图差异</summary><div class="row" style="margin-top:10px"><label>排序<select id="order"><option value="gain">节省的目标平方误差从大到小</option><option value="loss">目标平方误差恶化最多</option><option value="file">文件名</option></select></label><label>当前方案的交付情况<select id="result"><option value="">全部</option><option value="bytes">超长回退</option><option value="edited">实际改写</option><option value="kept">交付与 L 相同</option><option value="down">目标比对照差</option></select></label><label>查找图像<input id="filterImage" type="search" placeholder="输入图像编号"></label></div>
+<div class="list"><table><thead><tr><th>图像</th><th>目标像素</th><th>当前 SSE</th><th>对照 SSE</th><th>差值 dB</th><th>当前字节</th><th>对照字节</th><th>保留动作</th><th>当前交付</th><th>对照交付</th><th>文件相同</th></tr></thead><tbody id="pictures"></tbody></table></div></details>
+</section>
+<section class="panel"><h2>同划分的实码实验</h2><div class="row">
+<label>实验家族<select id="family"></select></label><label>显示范围<select id="zero"><option value="">全部实测</option><option value="zero">仅编码端零次重建</option><option value="real">编码端使用真实重建</option></select></label>
+<label class="grow">检索<input id="search" type="search" placeholder="编号或名称，例如 U08、Delta"></label><label>排序<select id="sort"><option value="time">运行顺序</option><option value="gain">目标增益降序</option><option value="ms">时间升序</option><option value="risk">恶化张数升序</option></select></label></div>
+<p class="hint" id="count"></p><div class="list"><table><thead><tr><th>选择</th><th class="name">条件</th><th>相对 L · dB</th><th>背景 · dB</th><th>恶化张数</th><th>超长回退</th><th>总字节</th><th>毫秒 / 图</th><th>平均重建</th><th>保留动作</th><th>对照</th></tr></thead><tbody id="table"></tbody></table></div></section>
+<section class="panel"><h2>如何解读</h2><p>每个文件独立限长并实际解码。增益按 10 log₁₀(对照目标平方误差总和 / 当前方案目标平方误差总和) 计算。胜负按各图目标误差计。表格中的恶化张数统一相对于 FTIC-L。耗时包含基准编码，另做评分的解码不计入其中。重建列只数编码端的图像合成张数。原 Z 门槛组按历史协议，其余以各组记录为准。</p><p style="margin-top:8px">两组按相同文件名配对。仅显示已离线计算的按图配对 95% 重采样区间。图像重采样不能代替独立重训。64 张开发图曾用于选择，664 张在以往也有评测。审计、训练和使用不同基准的 A 系列见单独记录。所有数据均内嵌，页面不访问网络。</p></section>
+</main><script>
+'use strict';
+const data=/*SCORED*/null;
+const $=s=>document.getElementById(s);
+const n=(x,d=3)=>Number(x).toFixed(d),sgn=(x,d=3)=>(x>0?'+':'')+n(x,d);
+let cfg,arms,pics=[];
+function option(value,title){const o=document.createElement('option');o.value=value;o.textContent=title;return o}
+function cell(tr,val,cl=''){const t=document.createElement('td');t.className=cl;t.textContent=val;tr.appendChild(t);return t}
+function diff(a,b){return Math.log10(b/a)*10}
+const presets=[
+ ['test','CG01','E01','只换初始残差网络 Gain，提升多少'],
+ ['test','CG04','CG01','换成 Split，小目标有没有受益'],
+ ['test','CI03','CI02','同为 32 步，单块变两块'],
+ ['test','CI04','E01','保留四块，最多由 32 步减到 24 步'],
+ ['test','C03','E01','原学生保留四块，关闭 Delta'],
+ ['test','CI06','E01','改用两块并关闭 Delta，损失多少'],
+ ['test','C02','E01','换成贪心打分，哪些图变差'],
+ ['hold','X04','M07','去掉动作分数的动态修正'],
+ ['hold','X05','M07','去掉停止分数的动态修正'],
+ ['hold','X06','G05','单段 Gain 训练步数加倍'],
+ ['hold','X07','X06','中途重置优化器与学习率'],
+ ['hold','X08','X07','相同总步数，前一段换成 Latent'],
+ ['hold','X09','M07','由新学生自己提供 Delta 训练轨迹'],
+ ['hold','X09','X01','原 Gain 下，加入自采 Delta'],
+ ['hold','X10','X09','自采 Delta 配单段训练的 Gain'],
+ ['hold','X11','X10','单段 Gain 再删 Delta'],
+ ['hold','X11','M07','同时替换初始网络并关闭 Delta']
+];
+const pid=a=>a.slice(0,3).join('/');
+$('preset').replaceChildren(option('','自选同一批图上的两组'),...presets.map(a=>option(pid(a),(a[0]==='test'?'664 张　':'64 张　')+a[3]+'　 ·  '+a[1]+' / '+a[2])));
+$('preset').onchange=()=>{
+ const p=presets.find(a=>pid(a)===$('preset').value);
+ if(!p)return;
+ $('split').value=p[0];init(p)
+};
+function init(p){
+ cfg=data.configs[$('split').value];arms=cfg.arms;
+ $('intro').textContent='比较 '+cfg.names.length+' 张图上的 '+Object.keys(arms).length+' 项独立实测。切换对照可以查看同一张图的误差、字节和修改数。';
+ for(const field of ['arm','base']){
+   const m=$(field);m.replaceChildren();
+   if(field==='base')m.append(option('L','FTIC-L 原始码流'));
+   for(const [k,x] of Object.entries(arms))m.append(option(k,k+'　'+x.title));
+ }
+ $('arm').value=Array.isArray(p)?p[1]:cfg.ref;$('base').value=Array.isArray(p)?p[2]:'L';
+ $('family').value='';
+ $('family').replaceChildren(option('','全部家族'),...[...new Set(Object.values(arms).map(a=>a.f))].map(t=>option(t,t)));
+ $('zero').value='';$('search').value='';$('filterImage').value='';$('result').value='';
+ render()
+}
+function table(){
+ const filter=$('family').value,term=$('search').value.toLowerCase(),show=$('zero').value;
+ const set=Object.entries(arms).filter(([k,x])=>(!filter||x.f===filter)&&(!show||(show==='zero')===(x.m.max_synth===0))&&(k+' '+x.title+' '+x.from_arm).toLowerCase().includes(term));
+ const mode=$('sort').value;
+ if(mode!=='time')set.sort((a,b)=>{const v=a[1].m,w=b[1].m;return mode==='gain'?w.gain-v.gain:mode==='risk'?v.worse-w.worse:v.ms-w.ms});
+ $('table').replaceChildren();$('count').textContent='显示 '+set.length+' 项。点击编号切换到当前方案，点击右侧按钮切换对照。';
+ for(const [k,x] of set){
+   const tr=document.createElement('tr');tr.className='pick'+(k===$('arm').value?' active':'');
+   const b=document.createElement('button');b.textContent=k;b.title='选为当前方案';cell(tr,'').append(b);
+   const m=x.m;cell(tr,x.title,'name');cell(tr,sgn(m.gain),m.gain>0?'pos':'neg');cell(tr,sgn(m.bg));cell(tr,m.worse);cell(tr,m.byte_returns);cell(tr,m.bytes);
+   cell(tr,n(m.ms,1));cell(tr,n(m.synth,2));cell(tr,n(m.edits,1));const c=document.createElement('button');c.textContent=$('base').value===k?'已选':'作对照';cell(tr,'').append(c);
+   tr.onclick=e=>{const q=e.target===c?'base':'arm';$(q).value=k;render();$('split').scrollIntoView({block:'start'})};$('table').append(tr)
+ }
+}
+function eventText(a,base){
+ if(a[4]==='bytes')return '超长回退'+(a[5]>base[1]?' (+'+(a[5]-base[1])+' B)':'');
+ if(a[4]==='original')return '原始 L';
+ if(a[3]!==base[3])return '实际改写';
+ return ({stop:'停止',unchanged:'无净修改',predicted_quality:'未通过质量检查'})[a[4]]||'与 L 相同'
+}
+function images(){
+ const mode=$('order').value,s=$('filterImage').value;
+ $('pictures').replaceChildren();if(!$('pictures').closest('details').open)return;
+ const r=$('result').value;
+ const groups=pics.filter(t=>t.name.includes(s)&&(!r||r==='bytes'&&t.a[4]==='bytes'||r==='down'&&t.v<0||r==='edited'&&t.a[3]!==t.l[3]||r==='kept'&&t.a[3]===t.l[3])).sort((a,b)=>mode==='file'?a.name.localeCompare(b.name):(mode==='loss'?1:-1)*(a.v-b.v));
+ for(const p of groups){
+   const tr=document.createElement('tr');cell(tr,p.name);cell(tr,p.px);cell(tr,n(p.a[0],4));cell(tr,n(p.b[0],4));
+   cell(tr,p.a[0]*p.b[0]>0?sgn(diff(p.a[0],p.b[0])):'—',p.v>0?'pos':p.v<0?'neg':'');cell(tr,p.a[1]);cell(tr,p.b[1]);cell(tr,p.a[2]);cell(tr,eventText(p.a,p.l));cell(tr,eventText(p.b,p.l));cell(tr,p.a[3]===p.b[3]?'是':'否');$('pictures').append(tr)
+ }
+}
+function render(){
+ const key=$('arm').value,q=$('base').value,current=arms[key],other=arms[q];
+ const A=current.r,B=other?other.r:cfg.l,m=current.m;
+ let x=0,y=0,same=0,w=0,t=0,downs=0;
+ pics=A.map((a,i)=>{const b=B[i],v=b[0]-a[0];x+=a[0];y+=b[0];same+=+(a[3]===b[3]);w+=+(v>0);t+=+(v===0);downs+=+(a[0]>b[0]*Math.pow(10,.1));return{a,b,v,l:cfg.l[i],name:cfg.names[i],px:cfg.px[i]}});
+ const d=diff(x,y),bad=pics.length-w-t;
+ const label=[$('split').value,key,q].join('/');
+ $('preset').value=presets.some(z=>pid(z)===label)?label:'';
+ const tinyX=current.tiny_sse,tinyY=other?other.tiny_sse:cfg.tiny_sse;
+ $('sizes').textContent='面积 ≤16 像素的 '+cfg.tiny_n+' 个目标按像素合并，当前较对照 '+sgn(diff(tinyX,tinyY))+' dB，较 L '+sgn(diff(tinyX,cfg.tiny_sse))+' dB。';
+ let small=data.sizes[key+'/'+q];
+ if(!small){const rev=data.sizes[q+'/'+key];small=rev?[-rev[0],-rev[2],-rev[1]]:null}
+ if(small){
+   if(Math.abs(small[0]-diff(tinyX,tinyY))>1e-6)throw Error('size mismatch');
+   $('sizes').textContent+=' 小目标相对对照的单项 95% 区间为 ['+sgn(small[1])+', '+sgn(small[2])+'] dB。'
+ }
+ let band=data.bands[key];
+ if(!band||band[0]!==q){const rev=data.bands[q];band=rev&&rev[0]===key?[q,-rev[2],-rev[1]]:null}
+ $('band').textContent=band?'八项简化同时考虑，全部目标差值的 95% 同时区间为 ['+sgn(band[1])+', '+sgn(band[2])+'] dB。上方显示单项区间。':'';
+ $('band').style.display=band?'block':'none';
+ let ci=current.pair.find(z=>z[0]===q);
+ if(!ci&&other){let rev=other.pair.find(z=>z[0]===key);if(rev)ci=[q,-rev[1],-rev[3],-rev[2]]}
+ if(ci&&Math.abs(ci[1]-d)>1e-5)throw Error('pair mismatch');
+ $('stats').replaceChildren();
+ const panels=[['当前较对照 · dB',sgn(d),ci?'95% 区间 ['+sgn(ci[2])+', '+sgn(ci[3])+']':(key===q?'同一条件':'自选对照，未预计算区间')],
+ ['当前较 L · dB',sgn(m.gain),'背景 '+sgn(m.bg)+' dB'],
+ ['编码耗时 · 毫秒',n(m.ms,1),'基准 '+n(m.L_ms,1)+' 毫秒'],
+ ['平均重建次数',n(m.synth,2),'最多 '+m.max_synth+' 次']];
+ for(const [i,txt] of panels.entries()){
+  const div=document.createElement('div'),v=document.createElement('b'),sub=document.createElement('small');
+  div.append(txt[0]);v.textContent=txt[1];if(!i)v.className=d>0?'pos':d<0?'neg':'';sub.textContent=txt[2];div.append(v,sub);$('stats').append(div)
+ }
+ $('swatches').replaceChildren();$('dist').replaceChildren();
+ for(const [value,color,name] of [[w,'#087574','改善'],[t,'#8398a8','不变'],[bad,'#b04b25','下降']]){
+  const el=document.createElement('div');el.style.background=color;el.style.flex=String(value);if(value)$('swatches').append(el);
+  const text=document.createElement('b');text.textContent=name+' '+value+' 张';text.style.color=color==='#8398a8'?'#526979':color;$('dist').append(text)
+ }
+ $('quality').textContent='与对照有 '+same+' 个完全相同的文件，'+downs+' 张下降超过 1 dB。本方案合计 '+m.bytes+' 字节，L 为 '+m.L_bytes+' 字节。试编码超长回退 '+m.byte_returns+' 张，最终与 L 相同 '+m.L_equal+' 张，交付超长 '+m.oversize+' 张。';
+ $('decision').replaceChildren();const head=document.createElement('strong');head.textContent=key+'　'+current.title;
+ const desc=document.createElement('p');desc.textContent=current.d;$('decision').append(head,desc);if(current.extra){const det=document.createElement('details');const sum=document.createElement('summary');sum.textContent='查看开发阶段 '+current.from_arm+' 的判断';const para=document.createElement('p');para.textContent=current.extra;det.append(sum,para);$('decision').append(det)}
+ $('swap').disabled=!other||key===q;
+ table();images()
+}
+$('swap').onclick=()=>{const v=$('base').value;if(v!=='L'){$('base').value=$('arm').value;$('arm').value=v;render()}};
+$('split').onchange=init;for(const s of ['base','arm'])$(s).onchange=render;
+for(const s of ['search','family','sort','zero'])$(s).oninput=table;
+$('result').onchange=images;$('order').onchange=images;$('filterImage').oninput=images;$('pictures').closest('details').ontoggle=images;
+init()
+</script></body></html>

@@ -1,0 +1,77 @@
+[
+  {
+    "name": "S24_latent",
+    "policy": "S24",
+    "mode": "zero",
+    "predictor": "reduced-1228tex/latent/proxy.pt",
+    "sha256": "e962aa2ffcc0cd054619edb2ba1308b705dca0f345f3ce215c9a9b835e58ba11"
+  },
+  {
+    "name": "S24_latent_joint",
+    "policy": "S24",
+    "mode": "zero",
+    "predictor": "reduced-1228tex/latent/proxy.pt",
+    "sha256": "e962aa2ffcc0cd054619edb2ba1308b705dca0f345f3ce215c9a9b835e58ba11",
+    "refiner": "reduced-1228tex/delta/delta.pt",
+    "refiner_sha256": "469871d82d497b4b4b40b1f5ce6ea38f5ded80e3655fffc83ea72f35a492a8d7"
+  },
+  {
+    "name": "S24_proxy_joint",
+    "policy": "S24",
+    "mode": "zero",
+    "predictor": "reduced-1228a/proxy/proxy.pt",
+    "sha256": "2b39fab2472c1a8e22bcef6afe7b2856db7128823eb52a9f44b69ff317480fd1",
+    "refiner": "reduced-1228tex/delta/delta.pt",
+    "refiner_sha256": "469871d82d497b4b4b40b1f5ce6ea38f5ded80e3655fffc83ea72f35a492a8d7"
+  },
+  {
+    "name": "R2_latent",
+    "policy": "R2",
+    "mode": "zero",
+    "predictor": "reduced-1228tex/latent/proxy.pt",
+    "sha256": "e962aa2ffcc0cd054619edb2ba1308b705dca0f345f3ce215c9a9b835e58ba11"
+  },
+  {
+    "name": "R2_latent_joint",
+    "policy": "R2",
+    "mode": "zero",
+    "predictor": "reduced-1228tex/latent/proxy.pt",
+    "sha256": "e962aa2ffcc0cd054619edb2ba1308b705dca0f345f3ce215c9a9b835e58ba11",
+    "refiner": "reduced-1228tex/delta/delta.pt",
+    "refiner_sha256": "469871d82d497b4b4b40b1f5ce6ea38f5ded80e3655fffc83ea72f35a492a8d7"
+  },
+  {
+    "name": "R2_proxy_joint",
+    "policy": "R2",
+    "mode": "zero",
+    "predictor": "reduced-1228a/proxy/proxy.pt",
+    "sha256": "2b39fab2472c1a8e22bcef6afe7b2856db7128823eb52a9f44b69ff317480fd1",
+    "refiner": "reduced-1228tex/delta/delta.pt",
+    "refiner_sha256": "469871d82d497b4b4b40b1f5ce6ea38f5ded80e3655fffc83ea72f35a492a8d7"
+  },
+  {
+    "name": "R4_latent",
+    "policy": "R4",
+    "mode": "zero",
+    "predictor": "reduced-1228tex/latent/proxy.pt",
+    "sha256": "e962aa2ffcc0cd054619edb2ba1308b705dca0f345f3ce215c9a9b835e58ba11"
+  },
+  {
+    "name": "R4_latent_joint",
+    "policy": "R4",
+    "mode": "zero",
+    "predictor": "reduced-1228tex/latent/proxy.pt",
+    "sha256": "e962aa2ffcc0cd054619edb2ba1308b705dca0f345f3ce215c9a9b835e58ba11",
+    "refiner": "reduced-1228tex/delta/delta.pt",
+    "refiner_sha256": "469871d82d497b4b4b40b1f5ce6ea38f5ded80e3655fffc83ea72f35a492a8d7"
+  },
+  {
+    "name": "R4_proxy_joint",
+    "policy": "R4",
+    "mode": "zero",
+    "predictor": "reduced-1228a/proxy/proxy.pt",
+    "sha256": "2b39fab2472c1a8e22bcef6afe7b2856db7128823eb52a9f44b69ff317480fd1",
+    "refiner": "reduced-1228tex/delta/delta.pt",
+    "refiner_sha256": "469871d82d497b4b4b40b1f5ce6ea38f5ded80e3655fffc83ea72f35a492a8d7"
+  }
+]

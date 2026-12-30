@@ -1,0 +1,105 @@
+[
+ {
+  "name": "S24",
+  "policy": "S24",
+  "mode": "original"
+ },
+ {
+  "name": "S24_initial",
+  "policy": "S24",
+  "mode": "initial"
+ },
+ {
+  "name": "R2",
+  "policy": "R2",
+  "mode": "original"
+ },
+ {
+  "name": "R2_initial_1",
+  "policy": "R2",
+  "mode": "initial",
+  "refresh": [
+   1
+  ]
+ },
+ {
+  "name": "R4",
+  "policy": "R4",
+  "mode": "original"
+ },
+ {
+  "name": "R4_initial",
+  "policy": "R4",
+  "mode": "initial"
+ },
+ {
+  "name": "R4_initial_2",
+  "policy": "R4",
+  "mode": "initial",
+  "refresh": [
+   2
+  ]
+ },
+ {
+  "name": "R4_initial_13",
+  "policy": "R4",
+  "mode": "initial",
+  "refresh": [
+   1,
+   3
+  ]
+ },
+ {
+  "name": "R4_endpoints_2",
+  "policy": "R4",
+  "mode": "endpoints",
+  "refresh": [
+   2
+  ]
+ },
+ {
+  "name": "R4_initial_123",
+  "policy": "R4",
+  "mode": "initial",
+  "refresh": [
+   1,
+   2,
+   3
+  ]
+ },
+ {
+  "name": "R4_endpoints_13",
+  "policy": "R4",
+  "mode": "endpoints",
+  "refresh": [
+   1,
+   3
+  ]
+ },
+ {
+  "name": "S24_proxy",
+  "policy": "S24",
+  "mode": "zero",
+  "predictor": "reduced-1228a/proxy/proxy.pt",
+  "sha256": "2b39fab2472c1a8e22bcef6afe7b2856db7128823eb52a9f44b69ff317480fd1"
+ },
+ {
+  "name": "R2_proxy",
+  "policy": "R2",
+  "mode": "zero",
+  "predictor": "reduced-1228a/proxy/proxy.pt",
+  "sha256": "2b39fab2472c1a8e22bcef6afe7b2856db7128823eb52a9f44b69ff317480fd1"
+ },
+ {
+  "name": "R4_proxy",
+  "policy": "R4",
+  "mode": "zero",
+  "predictor": "reduced-1228a/proxy/proxy.pt",
+  "sha256": "2b39fab2472c1a8e22bcef6afe7b2856db7128823eb52a9f44b69ff317480fd1"
+ },
+ {
+  "name": "S24_zero",
+  "policy": "S24",
+  "mode": "zero"
+ }
+]

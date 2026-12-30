@@ -1,0 +1,69 @@
+{
+ "source": "H02",
+ "arm": "CH02",
+ "date": "2026-12-28T20:49:36.820236+00:00",
+ "manifest": [
+  {
+   "config": {
+    "mode": "dynamic",
+    "rounds": 1,
+    "spatial": true,
+    "steps": 24
+   },
+   "name": "S24",
+   "templates": "overnight-1227/impulse/impulses16.pt",
+   "templates_sha256": "5a63dce6af246d6fd41c368ae9442cfa1a8c49874df026ac0dc0d0595f385637",
+   "weights": "dynamic-1227/linear/grpo_best.pt",
+   "weights_sha256": "b940b4f8540a5ae08f7ca987e79cdf36ee4159c75481a5a03ca1f5fff7165b13",
+   "world_weights": "dynamic-1227/spatial/world.pt",
+   "world_weights_sha256": "3d51bf8afa2335632e38c96fec32067bd6001c84d2deebcae583d9f5bd6401ea"
+  },
+  {
+   "config": {
+    "mode": "dynamic",
+    "rounds": 2,
+    "spatial": true,
+    "steps": 32
+   },
+   "name": "R2",
+   "templates": "overnight-1227/impulse/impulses16.pt",
+   "templates_sha256": "5a63dce6af246d6fd41c368ae9442cfa1a8c49874df026ac0dc0d0595f385637",
+   "weights": "dynamic-1227/linear/grpo_best.pt",
+   "weights_sha256": "b940b4f8540a5ae08f7ca987e79cdf36ee4159c75481a5a03ca1f5fff7165b13",
+   "world_weights": "dynamic-1227/spatial/world.pt",
+   "world_weights_sha256": "3d51bf8afa2335632e38c96fec32067bd6001c84d2deebcae583d9f5bd6401ea"
+  },
+  {
+   "config": {
+    "mode": "rule",
+    "rounds": 4,
+    "spatial": true,
+    "steps": 32
+   },
+   "name": "R4",
+   "templates": "overnight-1227/impulse/impulses16.pt",
+   "templates_sha256": "5a63dce6af246d6fd41c368ae9442cfa1a8c49874df026ac0dc0d0595f385637",
+   "world_weights": "dynamic-1227/spatial/world.pt",
+   "world_weights_sha256": "3d51bf8afa2335632e38c96fec32067bd6001c84d2deebcae583d9f5bd6401ea"
+  }
+ ],
+ "jobs": [
+  {
+   "mode": "roi",
+   "name": "CH02",
+   "observation": "zero",
+   "policy": "R4",
+   "predictor": "serial-1229/runs/G06/fit/final.pt",
+   "sha256": "bfa80981ec2f65ca70afa8256ac09a1f19f39deaae0bf7267905706939d17efb",
+   "stable_ties": true
+  }
+ ],
+ "lock": "46ed27894d2afe778f64f69fd19110bf0e1677b9051db1aa65ee6ccb48bd76b8:f63f06aa43d5bc986d66ae4faa0a67b076625b478451c470723ecfc96979e918",
+ "source_code": {
+  "dynamic_graph.py": "2abf7c9e8f527c43c48a1853cb0714dfff69a7df133200c38bd212f406f78110",
+  "evaluate.py": "3d2eb060747684f3dd86d83060a8f5fb485a53d1fddb0712e05bcc8719b35e8f",
+  "response_policy.py": "46c71d044359818659eef5eb6c96d639ae4af3837c2e6012f2255113e2bb8d96",
+  "template_world.py": "4b13920acb50d3470153d01770b42f9dee6eb649ed99ba96f529bdbac468e009"
+ },
+ "args": "--actor rule --no-delta --observation zero --policy R4 --predictor serial-1229/runs/G06/fit/final.pt --world spatial --split test --lock 46ed27894d2afe778f64f69fd19110bf0e1677b9051db1aa65ee6ccb48bd76b8:f63f06aa43d5bc986d66ae4faa0a67b076625b478451c470723ecfc96979e918"
+}

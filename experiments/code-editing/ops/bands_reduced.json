@@ -1,0 +1,23 @@
+[
+ {
+  "name": "S24_bands",
+  "policy": "S24",
+  "mode": "zero",
+  "predictor": "reduced-1228a/bands2/proxy.pt",
+  "sha256": "49afef4447a7ac63dd50fabe52c274c33e24c791c50259f41924e00a46be58b2"
+ },
+ {
+  "name": "R2_bands",
+  "policy": "R2",
+  "mode": "zero",
+  "predictor": "reduced-1228a/bands2/proxy.pt",
+  "sha256": "49afef4447a7ac63dd50fabe52c274c33e24c791c50259f41924e00a46be58b2"
+ },
+ {
+  "name": "R4_bands",
+  "policy": "R4",
+  "mode": "zero",
+  "predictor": "reduced-1228a/bands2/proxy.pt",
+  "sha256": "49afef4447a7ac63dd50fabe52c274c33e24c791c50259f41924e00a46be58b2"
+ }
+]

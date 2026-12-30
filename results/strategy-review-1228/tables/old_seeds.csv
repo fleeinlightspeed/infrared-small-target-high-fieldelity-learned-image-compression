@@ -1,0 +1,6 @@
+﻿world,seed,n,pre,post,bc18,grpo,delta_dB,bc_checkpoint,rl_checkpoint
+gradient,1729,80,ga_end,g_standard,3.8714466236642964,4.3431770474237945,0.47173042375949814,overnight-1227/actor_exact/bc_018.pt,overnight-1227/actor_exact/grpo_best.pt
+gradient,2718,80,gb_end,gb_rl,3.527361797370477,4.099290912502022,0.5719291151315451,overnight-1227/rep2718/bc_018.pt,overnight-1227/rep2718/grpo_best.pt
+gradient,3141,80,gc_end,gc_rl,3.4966643548683187,4.039161088775388,0.5424967339070692,overnight-1227/rep3141/bc_018.pt,overnight-1227/rep3141/grpo_best.pt
+conv,2718,80,cb_end,cb_rl,3.049871551895115,3.298873674355171,0.24900212246005626,overnight-1227/rep2718/bc_018.pt,overnight-1227/rep2718/grpo_best.pt
+conv,3141,80,cc_end,cc_rl,3.2089215409496834,3.367268909576673,0.1583473686269894,overnight-1227/rep3141/bc_018.pt,overnight-1227/rep3141/grpo_best.pt

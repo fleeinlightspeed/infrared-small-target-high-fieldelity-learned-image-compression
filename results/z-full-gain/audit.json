@@ -1,0 +1,40 @@
+{
+  "counts": {
+    "candidate_checks": 55296,
+    "decisions": 384,
+    "identical_initial": 8,
+    "images": 8,
+    "out_of_range_edits": 946,
+    "timed_calls": 2520,
+    "unique_parents": 124
+  },
+  "evaluation": {
+    "changes.csv": "347987e86f938e67ab7649f90284714ba6aef1dcd6102548d02d77a4bcd82631",
+    "contrasts.csv": "5ad3a4dfd2e179608fc6a028b1862e01fa5ad1b14ebba263bb0ff32ac09284df",
+    "costs.csv": "99d8d0b04c15ce92bc5601a2d1413d52cdbb716f1b467ab4bc409bf2d80c2d9f",
+    "images.csv": "595ed90ea7a779dfef2c90b1f5345017e59e308b64b83851dc72299aaf1f788f",
+    "states.csv": "4a02671388da00ac300ea7381023ebc56d2193a2867823bd30cdd72e7750c070",
+    "summary.csv": "bd572f71d90b2099f7eb0932d531a83712b714849f7504329cd7a750b184f683",
+    "summary.json": "8747e1ad730c492bd84d6e81b00e19189a14a9d8e50301940ad3fc0aee003787",
+    "timing.csv": "e8ed3c103807e6a3a074b17187b93f3c6c00bc739cbb3bbc8181ebea68aed945"
+  },
+  "max_abs_differences": {
+    "baseline_features": 0.000476837158203125,
+    "baseline_proxy_rule": 0.00028228759765625,
+    "bootstrap_ci": 0.0,
+    "cost_A": 0.0,
+    "cost_B": 0.0,
+    "full_mae": 0.0,
+    "gain": 0.0,
+    "leave_one_out": 0.0,
+    "logits": 5.7220458984375e-06,
+    "mean": 0.0,
+    "projected_distortion": 4.57763671875e-05,
+    "roi_bias": 2.220446049250313e-16,
+    "roi_mae": 8.881784197001252e-16,
+    "roi_mse": 3.552713678800501e-15,
+    "timing_ms": 0.0
+  },
+  "source": "54c7f03bb8641a8e754a6c9b871e9cd4f2727149cfe3c9e11435a186797db480",
+  "status": "PASS"
+}

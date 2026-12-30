@@ -1,0 +1,36 @@
+[
+  {
+    "name": "S24_roi_sparse",
+    "mode": "roi",
+    "observation": "adaptive",
+    "policy": "S24",
+    "predictor": "reduced-1228a/proxy/proxy.pt",
+    "sha256": "2b39fab2472c1a8e22bcef6afe7b2856db7128823eb52a9f44b69ff317480fd1",
+    "area_power": 0.5,
+    "threshold": 57.69113239118189
+  },
+  {
+    "name": "R2_roi_sparse",
+    "mode": "roi",
+    "observation": "adaptive",
+    "policy": "R2",
+    "predictor": "reduced-1228tex/split/proxy.pt",
+    "sha256": "4e8b324a6139423a8ee20075a09fe26431b602c2a250c4326ca5ddd8eeccabb9",
+    "refiner": "reduced-1228tex/delta/delta.pt",
+    "refiner_sha256": "469871d82d497b4b4b40b1f5ce6ea38f5ded80e3655fffc83ea72f35a492a8d7",
+    "area_power": 0.5,
+    "threshold": 62.10882732282104
+  },
+  {
+    "name": "R4_roi_sparse",
+    "mode": "roi",
+    "observation": "adaptive",
+    "policy": "R4",
+    "predictor": "reduced-1228tex/gain/scaled.pt",
+    "sha256": "8bcdd207ae2e6f7ebab2334a0be81d675f25c7841d36de485d0b6423fd348472",
+    "refiner": "reduced-1228tex/delta/delta.pt",
+    "refiner_sha256": "469871d82d497b4b4b40b1f5ce6ea38f5ded80e3655fffc83ea72f35a492a8d7",
+    "area_power": 0.5,
+    "threshold": 72.70601841771764
+  }
+]

@@ -1,0 +1,71 @@
+{
+ "source": "I06",
+ "arm": "CI06",
+ "date": "2026-12-28T19:14:42.526786+00:00",
+ "manifest": [
+  {
+   "config": {
+    "mode": "dynamic",
+    "rounds": 1,
+    "spatial": true,
+    "steps": 24
+   },
+   "name": "S24",
+   "templates": "overnight-1227/impulse/impulses16.pt",
+   "templates_sha256": "5a63dce6af246d6fd41c368ae9442cfa1a8c49874df026ac0dc0d0595f385637",
+   "weights": "dynamic-1227/linear/grpo_best.pt",
+   "weights_sha256": "b940b4f8540a5ae08f7ca987e79cdf36ee4159c75481a5a03ca1f5fff7165b13",
+   "world_weights": "dynamic-1227/spatial/world.pt",
+   "world_weights_sha256": "3d51bf8afa2335632e38c96fec32067bd6001c84d2deebcae583d9f5bd6401ea"
+  },
+  {
+   "config": {
+    "mode": "dynamic",
+    "rounds": 2,
+    "spatial": true,
+    "steps": 32
+   },
+   "name": "R2",
+   "templates": "overnight-1227/impulse/impulses16.pt",
+   "templates_sha256": "5a63dce6af246d6fd41c368ae9442cfa1a8c49874df026ac0dc0d0595f385637",
+   "weights": "dynamic-1227/linear/grpo_best.pt",
+   "weights_sha256": "b940b4f8540a5ae08f7ca987e79cdf36ee4159c75481a5a03ca1f5fff7165b13",
+   "world_weights": "dynamic-1227/spatial/world.pt",
+   "world_weights_sha256": "3d51bf8afa2335632e38c96fec32067bd6001c84d2deebcae583d9f5bd6401ea"
+  },
+  {
+   "config": {
+    "mode": "dynamic",
+    "rounds": 4,
+    "spatial": true,
+    "steps": 32
+   },
+   "name": "R4",
+   "templates": "overnight-1227/impulse/impulses16.pt",
+   "templates_sha256": "5a63dce6af246d6fd41c368ae9442cfa1a8c49874df026ac0dc0d0595f385637",
+   "weights": "dynamic-1227/linear/grpo_best.pt",
+   "weights_sha256": "b940b4f8540a5ae08f7ca987e79cdf36ee4159c75481a5a03ca1f5fff7165b13",
+   "world_weights": "dynamic-1227/spatial/world.pt",
+   "world_weights_sha256": "3d51bf8afa2335632e38c96fec32067bd6001c84d2deebcae583d9f5bd6401ea"
+  }
+ ],
+ "jobs": [
+  {
+   "mode": "roi",
+   "name": "CI06",
+   "observation": "zero",
+   "policy": "R2",
+   "predictor": "reduced-1228tex/gain/scaled.pt",
+   "sha256": "8bcdd207ae2e6f7ebab2334a0be81d675f25c7841d36de485d0b6423fd348472",
+   "stable_ties": true
+  }
+ ],
+ "lock": "653cd5d8cab192d690e4217cd38c92a8040f03113832c3f113ac1e067c04de12:4672eb4c50c615f026658beb1f81dd79e5bc867456702f5c1052216bf076515c",
+ "source_code": {
+  "dynamic_graph.py": "2abf7c9e8f527c43c48a1853cb0714dfff69a7df133200c38bd212f406f78110",
+  "evaluate.py": "3d2eb060747684f3dd86d83060a8f5fb485a53d1fddb0712e05bcc8719b35e8f",
+  "response_policy.py": "46c71d044359818659eef5eb6c96d639ae4af3837c2e6012f2255113e2bb8d96",
+  "template_world.py": "4b13920acb50d3470153d01770b42f9dee6eb649ed99ba96f529bdbac468e009"
+ },
+ "args": "--actor dynamic --no-delta --observation zero --policy R2 --world spatial --split test --lock 653cd5d8cab192d690e4217cd38c92a8040f03113832c3f113ac1e067c04de12:4672eb4c50c615f026658beb1f81dd79e5bc867456702f5c1052216bf076515c"
+}

@@ -1,0 +1,7 @@
+﻿id,model,budget,best,rows,identical,files,matched,tensor_entries,logged_s,elapsed_s,config_changes,source_changes
+J01,world,40,,41,41,1,1,7,31.14,36,source,impulse.py template_world.py train_response.py
+J02,spatial,32,,33,33,1,1,15,63.7,73,,
+J03,latent,8000,4800,22,22,1,1,31,194.07,276,,
+J04,gain,8000,1200,23,23,2,2,70,226.78,323,,
+J05,split,6400,100,19,19,1,1,77,190.13,297,,
+J06,delta,6000,4000,17,0,1,0,21,76.48,386,,

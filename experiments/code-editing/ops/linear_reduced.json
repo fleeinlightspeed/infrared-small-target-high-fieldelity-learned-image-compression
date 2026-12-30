@@ -1,0 +1,23 @@
+[
+ {
+  "name": "S24_linear",
+  "policy": "S24",
+  "mode": "zero",
+  "predictor": "reduced-1228a/linear/linear.pt",
+  "sha256": "2f971c5f21a9cf428ecd5a37bbeac4e64236ff991ab1d92b71cad0143cdfe506"
+ },
+ {
+  "name": "R2_linear",
+  "policy": "R2",
+  "mode": "zero",
+  "predictor": "reduced-1228a/linear/linear.pt",
+  "sha256": "2f971c5f21a9cf428ecd5a37bbeac4e64236ff991ab1d92b71cad0143cdfe506"
+ },
+ {
+  "name": "R4_linear",
+  "policy": "R4",
+  "mode": "zero",
+  "predictor": "reduced-1228a/linear/linear.pt",
+  "sha256": "2f971c5f21a9cf428ecd5a37bbeac4e64236ff991ab1d92b71cad0143cdfe506"
+ }
+]

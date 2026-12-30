@@ -1,0 +1,37 @@
+{
+ "server_runs": 345,
+ "status": {
+  "0": 343,
+  "1": 2
+ },
+ "conditions": {
+  "hold": 240,
+  "test": 39
+ },
+ "zero_call_conditions": 244,
+ "zero_call_by_split": {
+  "hold": 205,
+  "test": 39
+ },
+ "deliveries_by_split": {
+  "hold": 15360,
+  "test": 25896
+ },
+ "duration_seconds": 51649,
+ "protected": 41256,
+ "delivered": 41256,
+ "files": 82512,
+ "distinct_from_L": 38824,
+ "plan_count": 347,
+ "without_complete_end": [
+  "Q02cut",
+  "SA05"
+ ],
+ "overlap": 0,
+ "earliest": "2026-12-28T17:04:32Z",
+ "last_complete": "2026-12-29T17:41:35Z",
+ "absent_decision_times": [
+  "E00"
+ ],
+ "decision_after_next": []
+}

@@ -1,0 +1,122 @@
+{
+  "OO_available_first": 63,
+  "ZZ_matches_OO_first": 25,
+  "Z_hold_images_in_dev64": [
+    "000247.png",
+    "000580.png",
+    "000593.png",
+    "000643.png",
+    "000829.png",
+    "000925.png",
+    "000997.png",
+    "001306.png"
+  ],
+  "Z_identical_controls": [
+    "new=CE",
+    "dense",
+    "hard=residual_A=split_A"
+  ],
+  "Z_late_joint_minus_frozen": {
+    "best_change": 182.6199951171875,
+    "best_image": "000580.png",
+    "step": 9,
+    "total_change": 165.02378845214844,
+    "without_image": -0.31421797616141184
+  },
+  "dev64_nested_in_dev80": true,
+  "dev80_disjoint_from_test664": true,
+  "dynamic-1227_frozen_sha256": "9017ce1701f697848e839eabafd80ab663db12605da2460cda5f90abe5848837",
+  "identical_replicas": [
+    [
+      "test664",
+      "L",
+      664
+    ],
+    [
+      "test664",
+      "C16",
+      664
+    ],
+    [
+      "test664",
+      "C32",
+      664
+    ],
+    [
+      "test664",
+      "L",
+      664
+    ],
+    [
+      "test664",
+      "L",
+      664
+    ],
+    [
+      "test664",
+      "L",
+      664
+    ],
+    [
+      "test664",
+      "L",
+      664
+    ],
+    [
+      "test664",
+      "L",
+      664
+    ],
+    [
+      "dev80",
+      "L",
+      80
+    ],
+    [
+      "dev80",
+      "L",
+      80
+    ],
+    [
+      "dev80",
+      "L",
+      80
+    ],
+    [
+      "dev64",
+      "L",
+      64
+    ],
+    [
+      "dev64",
+      "L",
+      64
+    ],
+    [
+      "test664",
+      "L",
+      664
+    ],
+    [
+      "test664",
+      "L",
+      664
+    ]
+  ],
+  "linear_from_distill": "eae35d003a13fe96d2b5dd20dd9ead86b274e49bc49f5738fbd546e3094d8c17",
+  "linear_grpo_high_half_share": 0.8720027887029647,
+  "n_contrasts": 108,
+  "n_main_records": 53896,
+  "n_methods_by_split": {
+    "dev64": 55,
+    "dev80": 57,
+    "test664": 69
+  },
+  "no_file_larger_than_L": true,
+  "old_teacher_sha256": "4ff2786425b5fbc1a1d43f69294ccf980601194e2dd023d432159f4eb9b34cea",
+  "overnight-1227_frozen_sha256": "5079b32ddbe6e76baf05be0e46d07f9d5a9c0937bbd71cd71a8407e137ba940b",
+  "paired_image_bootstrap_draws": 10000,
+  "seed": 122843,
+  "student_sha256": "b940b4f8540a5ae08f7ca987e79cdf36ee4159c75481a5a03ca1f5fff7165b13",
+  "summary_matches": 229
+}

@@ -1,0 +1,68 @@
+[
+  {
+    "name": "Area25",
+    "policy": "R4",
+    "mode": "route",
+    "thresholds": [
+      6.986470782567585
+    ],
+    "branches": [
+      "L",
+      "R2"
+    ],
+    "predictor": "reduced-1228a/proxy/proxy.pt",
+    "sha256": "2b39fab2472c1a8e22bcef6afe7b2856db7128823eb52a9f44b69ff317480fd1",
+    "area_power": 1.0
+  },
+  {
+    "name": "Area50",
+    "policy": "R4",
+    "mode": "route",
+    "thresholds": [
+      4.9936237692245715,
+      6.986470782567585
+    ],
+    "branches": [
+      "L",
+      "S24",
+      "R4"
+    ],
+    "predictor": "reduced-1228a/proxy/proxy.pt",
+    "sha256": "2b39fab2472c1a8e22bcef6afe7b2856db7128823eb52a9f44b69ff317480fd1",
+    "area_power": 1.0
+  },
+  {
+    "name": "Area75",
+    "policy": "R4",
+    "mode": "route",
+    "thresholds": [
+      21.696683508527165,
+      29.182049392671797
+    ],
+    "branches": [
+      "L",
+      "S24",
+      "R2"
+    ],
+    "predictor": "reduced-1228a/proxy/proxy.pt",
+    "sha256": "2b39fab2472c1a8e22bcef6afe7b2856db7128823eb52a9f44b69ff317480fd1",
+    "area_power": 0.5
+  },
+  {
+    "name": "AreaAll",
+    "policy": "R4",
+    "mode": "route",
+    "thresholds": [
+      29.182049392671797,
+      43.36346295754663
+    ],
+    "branches": [
+      "S24",
+      "R2",
+      "R4"
+    ],
+    "predictor": "reduced-1228a/proxy/proxy.pt",
+    "sha256": "2b39fab2472c1a8e22bcef6afe7b2856db7128823eb52a9f44b69ff317480fd1",
+    "area_power": 0.5
+  }
+]

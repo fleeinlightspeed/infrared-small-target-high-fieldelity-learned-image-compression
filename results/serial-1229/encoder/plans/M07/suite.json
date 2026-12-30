@@ -1,0 +1,13 @@
+[
+  {
+    "mode": "roi",
+    "name": "M07",
+    "observation": "zero",
+    "policy": "R4",
+    "predictor": "assets/predictor_8bcdd207ae2e6f7e.pt",
+    "refiner": "assets/refiner_469871d82d497b4b.pt",
+    "refiner_sha256": "469871d82d497b4b4b40b1f5ce6ea38f5ded80e3655fffc83ea72f35a492a8d7",
+    "sha256": "8bcdd207ae2e6f7ebab2334a0be81d675f25c7841d36de485d0b6423fd348472",
+    "stable_ties": true
+  }
+]

@@ -1,0 +1,23 @@
+[
+  {
+    "name": "S24_texture",
+    "policy": "S24",
+    "mode": "zero",
+    "predictor": "reduced-1228tex/tex/proxy.pt",
+    "sha256": "787440f692ea73a0b274968539ea04031d3224dae0559561f755a3074adf61ab"
+  },
+  {
+    "name": "R2_texture",
+    "policy": "R2",
+    "mode": "zero",
+    "predictor": "reduced-1228tex/tex/proxy.pt",
+    "sha256": "787440f692ea73a0b274968539ea04031d3224dae0559561f755a3074adf61ab"
+  },
+  {
+    "name": "R4_texture",
+    "policy": "R4",
+    "mode": "zero",
+    "predictor": "reduced-1228tex/tex/proxy.pt",
+    "sha256": "787440f692ea73a0b274968539ea04031d3224dae0559561f755a3074adf61ab"
+  }
+]

@@ -1,0 +1,249 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FTIC-L · 哪些改动带来了提升</title><style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f7;color:#13344a;font-family:system-ui,"Microsoft YaHei",sans-serif;line-height:1.65;font-variant-numeric:tabular-nums}
+main{max-width:970px;padding:40px 24px;margin:auto}
+header p{margin:2px 0 21px;max-width:780px}
+header small{color:#00766b;letter-spacing:.04em;font-weight:650}
+h1{font-size:clamp(24px,4.5vw,36px);letter-spacing:-.02em;margin:10px 0}
+h2{font-size:21px;margin:24px 0 0}
+p,footer{color:#486375}p{margin:7px 0 18px}
+small{display:block;font-size:13px;color:#597183}
+nav{display:flex;gap:5px;background:#dae7eb;padding:5px;border-radius:12px}
+label{flex:1;text-align:center;cursor:pointer;display:block;border-radius:9px;color:#2b5265;font-weight:600;padding:9px 2px}
+input{position:absolute;width:1px;height:1px;clip-path:inset(100%)}
+section{display:none}
+details{background:white;border:1px solid #d7e3e7;border-radius:11px;margin:10px 0;overflow:hidden}
+summary{display:flex;align-items:center;cursor:pointer;gap:16px;list-style:none;padding:16px 20px}
+summary::-webkit-details-marker{display:none}
+summary:hover{background:#f8fcfc}
+summary:after{content:'＋';font-size:19px;color:#5a7180}
+details[open] summary:after{content:'−'}
+summary>span{flex:1}
+summary strong{font-size:19px;white-space:nowrap}
+.ok{color:#007565}.maybe{color:#8b562e}
+.data{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;background:#f1f7f8;padding:14px 20px}
+.data small{margin-bottom:4px}
+.why{margin:13px 20px 0}
+em{font-style:normal;font-size:12px;color:#244c61}
+.track{display:flex;overflow:hidden;height:8px;border-radius:6px;margin-top:6px}
+i{background:#00796b}i+i{background:#cedbdf}i+i+i{background:#cd744e}
+code{display:block;font-size:12px;color:#587482;padding:9px 20px 14px;overflow-wrap:anywhere}
+footer{font-size:13px;line-height:1.8;margin-top:24px;border-top:1px solid #cfdde2;padding-top:13px}
+@media(max-width:645px){main{padding:20px 12px}nav{display:grid;grid-template-columns:1fr 1fr}label{font-size:14px}
+summary{gap:8px;padding:13px}summary strong{font-size:15px}summary b{font-size:15px}.data{grid-template-columns:1fr;padding:12px}
+.why{font-size:14px;margin:12px 14px 0}code{padding-left:14px}small{font-size:12px}}
+@media print{main{padding:0}nav{display:none}section{display:block!important}details{break-inside:avoid}summary:after{display:none}}
+#q0:checked ~ #p0{display:block} #q0:checked ~ nav [for=q0]{background:#123c51;color:white} #q0:focus-visible ~ nav [for=q0]{outline:3px solid #029a8e}#q1:checked ~ #p1{display:block} #q1:checked ~ nav [for=q1]{background:#123c51;color:white} #q1:focus-visible ~ nav [for=q1]{outline:3px solid #029a8e}#q2:checked ~ #p2{display:block} #q2:checked ~ nav [for=q2]{background:#123c51;color:white} #q2:focus-visible ~ nav [for=q2]{outline:3px solid #029a8e}#q3:checked ~ #p3{display:block} #q3:checked ~ nav [for=q3]{background:#123c51;color:white} #q3:focus-visible ~ nav [for=q3]{outline:3px solid #029a8e}</style></head><body><main><header>
+<small>FTIC-L　/　NUDT-SIRST　/　12 月 26 日晚至 28 日</small>
+<h1>哪些改动带来了提升？</h1>
+<p>优先保留可靠残差、动态打分和必要的中途观测。当前 R4 在开始和第二轮后各测一次，平均 1.99 次，目标增益 +4.872 dB。原模型无需 DAgger 或 Z 学生权重。</p></header><input name="view" type="radio" id="q0" aria-label="动作与观测" checked><input name="view" type="radio" id="q1" aria-label="训练步骤" ><input name="view" type="radio" id="q2" aria-label="其他分支" ><input name="view" type="radio" id="q3" aria-label="Z 单步诊断" ><nav aria-label="对照类别"><label for="q0">动作与观测</label><label for="q1">训练步骤</label><label for="q2">其他分支</label><label for="q3">Z 单步诊断</label></nav><section id="p0"><h2>好动作已经在候选里，为什么还会选错？</h2><p>一次修改会改变其余动作的价值。动态评分跟着预算和残差变化，真实观测帮助校正估计。下面每一行使用同一批 664 张图，比较两种设置。</p><details open>
+    <summary><span><b>初始残差从预测换成实测</b><small>当前 R4 · 后续都用 Delta</small></span>
+    <strong class="ok">+2.597 dB</strong></summary>
+    <div class="data"><div><small>相对 L 的目标增益</small>
+    <b>+1.619 → +4.216 dB</b></div>
+    <div><small>配对差的 95% 区间</small><b>[+2.284, +2.889]</b></div>
+    <div><small>共 664 张图</small><div class="track"><i style="width:91.4157%"></i><i style="width:0.3012%"></i><i style="width:8.2831%"></i></div>
+    <em>607 改善　2 持平　55 变差</em></div></div>
+    <p class="why">后续变化预测器相同。真实初始信息也会改变候选和停点，这一项衡量获得该观测后的整体效果。</p><code>R4_roi_zero_scaled → R4_roi_one_joint</code></details><details >
+    <summary><span><b>静态评分换成动态评分</b><small>历史 24 步 · 分别训练</small></span>
+    <strong class="ok">+1.804 dB</strong></summary>
+    <div class="data"><div><small>相对 L 的目标增益</small>
+    <b>+1.636 → +3.439 dB</b></div>
+    <div><small>配对差的 95% 区间</small><b>[+1.558, +2.038]</b></div>
+    <div><small>共 664 张图</small><div class="track"><i style="width:87.1988%"></i><i style="width:2.8614%"></i><i style="width:9.9398%"></i></div>
+    <em>579 改善　19 持平　66 变差</em></div></div>
+    <p class="why">静态版把动作和停止的动态斜率同时固定为零。三个种子的开发对照也支持动态打分。</p><code>Static24 → S24</code></details><details >
+    <summary><span><b>同为 32 步，从一轮改为四轮</b><small>历史学生 · 权重相同</small></span>
+    <strong class="ok">+1.552 dB</strong></summary>
+    <div class="data"><div><small>相对 L 的目标增益</small>
+    <b>+3.452 → +5.004 dB</b></div>
+    <div><small>配对差的 95% 区间</small><b>[+1.254, +1.843]</b></div>
+    <div><small>共 664 张图</small><div class="track"><i style="width:86.2952%"></i><i style="width:5.4217%"></i><i style="width:8.2831%"></i></div>
+    <em>573 改善　36 持平　55 变差</em></div></div>
+    <p class="why">四轮重看状态、重选候选并改变每轮预算和停点。无法只归因于重建。</p><code>S32 → R4</code></details><details >
+    <summary><span><b>单轮从 24 步延至 32 步</b><small>历史学生 · 权重相同</small></span>
+    <strong class="maybe">+0.013 dB</strong></summary>
+    <div class="data"><div><small>相对 L 的目标增益</small>
+    <b>+3.439 → +3.452 dB</b></div>
+    <div><small>配对差的 95% 区间</small><b>[−0.113, +0.093]</b></div>
+    <div><small>共 664 张图</small><div class="track"><i style="width:8.4337%"></i><i style="width:87.1988%"></i><i style="width:4.3675%"></i></div>
+    <em>56 改善　579 持平　29 变差</em></div></div>
+    <p class="why">579 张图误差完全相同。预算增加时，策略仍可以提前停止。</p><code>S24 → S32</code></details><details >
+    <summary><span><b>第二轮后补一次真实观测</b><small>当前 R4 · 模板更新</small></span>
+    <strong class="ok">+0.793 dB</strong></summary>
+    <div class="data"><div><small>相对 L 的目标增益</small>
+    <b>+4.078 → +4.872 dB</b></div>
+    <div><small>配对差的 95% 区间</small><b>[+0.594, +1.023]</b></div>
+    <div><small>共 664 张图</small><div class="track"><i style="width:79.0663%"></i><i style="width:3.6145%"></i><i style="width:17.3193%"></i></div>
+    <em>525 改善　24 持平　115 变差</em></div></div>
+    <p class="why">相同学生和模板，平均观测次数从 1 增至 1.99。最终目标增益为 +4.872 dB。</p><code>R4_roi_one → R4_roi_two</code></details><details >
+    <summary><span><b>用 Delta 替代模板</b><small>当前 R4 · 初始实测一次</small></span>
+    <strong class="maybe">+0.138 dB</strong></summary>
+    <div class="data"><div><small>相对 L 的目标增益</small>
+    <b>+4.078 → +4.216 dB</b></div>
+    <div><small>配对差的 95% 区间</small><b>[−0.108, +0.353]</b></div>
+    <div><small>共 664 张图</small><div class="track"><i style="width:55.1205%"></i><i style="width:1.8072%"></i><i style="width:43.0723%"></i></div>
+    <em>366 改善　12 持平　286 变差</em></div></div>
+    <p class="why">这里比较两个更新方法。增益区间跨零，暂时无需把额外模型列为必需项。</p><code>R4_roi_one → R4_roi_one_joint</code></details><details >
+    <summary><span><b>四轮都测后，末尾再测一次</b><small>当前 R4 · 附加验收</small></span>
+    <strong class="maybe">+0.015 dB</strong></summary>
+    <div class="data"><div><small>相对 L 的目标增益</small>
+    <b>+5.200 → +5.215 dB</b></div>
+    <div><small>配对差的 95% 区间</small><b>[−0.004, +0.039]</b></div>
+    <div><small>共 664 张图</small><div class="track"><i style="width:5.8735%"></i><i style="width:89.0060%"></i><i style="width:5.1205%"></i></div>
+    <em>39 改善　591 持平　34 变差</em></div></div>
+    <p class="why">大部分输出不变。保留实际文件长度检查，去掉最后的像素验收值得优先考虑。</p><code>R4_roi_four → R4_roi_ref</code></details></section><section id="p1"><h2>哪些训练阶段值得保留？</h2><p>沿旧学生的训练顺序看。教师初始化后做蒸馏，然后从同一蒸馏权重出发，比较两种过程奖励。原 R4 的训练链里没有 DAgger 和新 Z 学生。</p><details open>
+    <summary><span><b>完整学生与解析规则相差多少</b><small>历史 24 步 · 相同上游输入</small></span>
+    <strong class="ok">+0.949 dB</strong></summary>
+    <div class="data"><div><small>相对 L 的目标增益</small>
+    <b>+2.490 → +3.439 dB</b></div>
+    <div><small>配对差的 95% 区间</small><b>[+0.674, +1.240]</b></div>
+    <div><small>共 664 张图</small><div class="track"><i style="width:57.8313%"></i><i style="width:6.0241%"></i><i style="width:36.1446%"></i></div>
+    <em>384 改善　40 持平　240 变差</em></div></div>
+    <p class="why">规则也动态更新候选收益。完整学生多出的部分合并了教师初始化、蒸馏和学生阶段过程 GRPO。</p><code>Rule24 → S24</code></details><details >
+    <summary><span><b>教师初始化后蒸馏</b><small>历史 24 步 · 第 11 轮</small></span>
+    <strong class="ok">+0.291 dB</strong></summary>
+    <div class="data"><div><small>相对 L 的目标增益</small>
+    <b>+2.841 → +3.132 dB</b></div>
+    <div><small>配对差的 95% 区间</small><b>[+0.118, +0.474]</b></div>
+    <div><small>共 664 张图</small><div class="track"><i style="width:49.5482%"></i><i style="width:13.4036%"></i><i style="width:37.0482%"></i></div>
+    <em>329 改善　89 持平　246 变差</em></div></div>
+    <p class="why">教师对自己的轨迹和学生采样路径提供标签。学习的同时包括动作与停止。</p><code>Init24 → Distill24</code></details><details >
+    <summary><span><b>蒸馏后接线性化过程 GRPO</b><small>历史 24 步 · 第 7 轮</small></span>
+    <strong class="ok">+0.307 dB</strong></summary>
+    <div class="data"><div><small>相对 L 的目标增益</small>
+    <b>+3.132 → +3.439 dB</b></div>
+    <div><small>配对差的 95% 区间</small><b>[+0.104, +0.537]</b></div>
+    <div><small>共 664 张图</small><div class="track"><i style="width:40.6627%"></i><i style="width:12.5000%"></i><i style="width:46.8373%"></i></div>
+    <em>270 改善　83 持平　311 变差</em></div></div>
+    <p class="why">汇总增益明确，改善图数未过半。按 L 目标总误差排序后，误差较大的那半数图片贡献了 87.2% 的净误差下降。</p><code>Distill24 → S24</code></details><details >
+    <summary><span><b>蒸馏后接对数奖励 GRPO</b><small>历史 24 步 · 第 2 轮</small></span>
+    <strong class="maybe">−0.061 dB</strong></summary>
+    <div class="data"><div><small>相对 L 的目标增益</small>
+    <b>+3.132 → +3.070 dB</b></div>
+    <div><small>配对差的 95% 区间</small><b>[−0.255, +0.124]</b></div>
+    <div><small>共 664 张图</small><div class="track"><i style="width:34.4880%"></i><i style="width:20.6325%"></i><i style="width:44.8795%"></i></div>
+    <em>229 改善　137 持平　298 变差</em></div></div>
+    <p class="why">从同一蒸馏权重出发，分支各自选轮。没有观察到可靠的额外增益。</p><code>Distill24 → Log24</code></details><details >
+    <summary><span><b>从通道校准换成空间校准</b><small>旧逐步教师 · 四轮</small></span>
+    <strong class="ok">+0.512 dB</strong></summary>
+    <div class="data"><div><small>相对 L 的目标增益</small>
+    <b>+4.249 → +4.761 dB</b></div>
+    <div><small>配对差的 95% 区间</small><b>[+0.250, +0.810]</b></div>
+    <div><small>共 664 张图</small><div class="track"><i style="width:62.9518%"></i><i style="width:3.9157%"></i><i style="width:33.1325%"></i></div>
+    <em>418 改善　26 持平　220 变差</em></div></div>
+    <p class="why">保留教师和候选构造方式，换响应估计器。实现与输入改变后，后续路径也会改变。</p><code>C32 → Teacher4</code></details><details >
+    <summary><span><b>逐步教师换成动态学生</b><small>四轮 · 空间校准相同</small></span>
+    <strong class="maybe">+0.244 dB</strong></summary>
+    <div class="data"><div><small>相对 L 的目标增益</small>
+    <b>+4.761 → +5.004 dB</b></div>
+    <div><small>配对差的 95% 区间</small><b>[−0.033, +0.511]</b></div>
+    <div><small>共 664 张图</small><div class="track"><i style="width:52.4096%"></i><i style="width:2.5602%"></i><i style="width:45.0301%"></i></div>
+    <em>348 改善　17 持平　299 变差</em></div></div>
+    <p class="why">学生把前向次数降到每轮一次，端到端计时两者约 298 毫秒，单凭前向次数不能断言总时延明显缩短。</p><code>Teacher4 → R4</code></details><details >
+    <summary><span><b>早期 G32 过程 GRPO</b><small>旧教师 · 两个入选检查点</small></span>
+    <strong class="ok">+0.493 dB</strong></summary>
+    <div class="data"><div><small>相对 L 的目标增益</small>
+    <b>+4.637 → +5.130 dB</b></div>
+    <div><small>配对差的 95% 区间</small><b>[+0.146, +0.863]</b></div>
+    <div><small>共 664 张图</small><div class="track"><i style="width:56.9277%"></i><i style="width:1.3554%"></i><i style="width:41.7169%"></i></div>
+    <em>378 改善　9 持平　277 变差</em></div></div>
+    <p class="why">模仿学习入选第 7 轮，训练流程在第 18 轮后衔接 GRPO。另有 80 张开发图以第 18 轮为起点，三个种子分别增加 0.472、0.572、0.542 dB。</p><code>G32_bc → G32</code></details></section><section id="p2"><h2>哪些结果不能算到 R4 头上？</h2><p>开发数据和历史测试数据分别标注。零次分块 GRPO 的三个完成组在 64 张上均未超过冻结起点。DAgger 的可确认收益集中在提前停止。</p><details open>
+    <summary><span><b>DAgger 学生只加提前停止</b><small>64 张 · 冻结 R 的动作权重</small></span>
+    <strong class="ok">+1.448 dB</strong></summary>
+    <div class="data"><div><small>相对 L 的目标增益</small>
+    <b>−0.570 → +0.878 dB</b></div>
+    <div><small>配对差的 95% 区间</small><b>[+0.935, +1.997]</b></div>
+    <div><small>共 64 张图</small><div class="track"><i style="width:84.3750%"></i><i style="width:0.0000%"></i><i style="width:15.6250%"></i></div>
+    <em>54 改善　0 持平　10 变差</em></div></div>
+    <p class="why">R 保留的修改可能过多。P 只学习什么时候截断，不能将收益全部归给 DAgger。</p><code>R_32 → P_32</code></details><details >
+    <summary><span><b>首批纠偏数据占 20%</b><small>64 张 · 通道卷积学生</small></span>
+    <strong class="maybe">+0.004 dB</strong></summary>
+    <div class="data"><div><small>相对 L 的目标增益</small>
+    <b>+0.180 → +0.185 dB</b></div>
+    <div><small>配对差的 95% 区间</small><b>[−0.357, +0.358]</b></div>
+    <div><small>共 64 张图</small><div class="track"><i style="width:51.5625%"></i><i style="width:9.3750%"></i><i style="width:39.0625%"></i></div>
+    <em>33 改善　6 持平　25 变差</em></div></div>
+    <p class="why">与纯离线学生 A 相比几乎没有变化。这一个配比不能代表所有在线模仿学习。</p><code>A_32 → M_32</code></details><details >
+    <summary><span><b>继续抽取 30% 访问状态重标</b><small>664 张 · 选中第 5 轮</small></span>
+    <strong class="maybe">−0.093 dB</strong></summary>
+    <div class="data"><div><small>相对 L 的目标增益</small>
+    <b>+0.642 → +0.549 dB</b></div>
+    <div><small>配对差的 95% 区间</small><b>[−0.201, +0.010]</b></div>
+    <div><small>共 664 张图</small><div class="track"><i style="width:44.1265%"></i><i style="width:3.4639%"></i><i style="width:52.4096%"></i></div>
+    <em>293 改善　23 持平　348 变差</em></div></div>
+    <p class="why">动作和停止头重新训练，开发图收益没有在历史测试上超过 P。</p><code>P_32 → R05_32</code></details><details >
+    <summary><span><b>随机重训和固定 20% 纠偏配比</b><small>664 张 · N02</small></span>
+    <strong class="maybe">−0.028 dB</strong></summary>
+    <div class="data"><div><small>相对 L 的目标增益</small>
+    <b>+0.642 → +0.613 dB</b></div>
+    <div><small>配对差的 95% 区间</small><b>[−0.118, +0.059]</b></div>
+    <div><small>共 664 张图</small><div class="track"><i style="width:46.2349%"></i><i style="width:3.0120%"></i><i style="width:50.7530%"></i></div>
+    <em>307 改善　20 持平　337 变差</em></div></div>
+    <p class="why">验证选中的 N02 没有超过原 P，不支持继续增加同类轮次。</p><code>P_32 → N02_Best_32</code></details><details >
+    <summary><span><b>只给打分与停止真实初始观测</b><small>64 张 · 零次 R4 机制诊断</small></span>
+    <strong class="ok">+1.449 dB</strong></summary>
+    <div class="data"><div><small>相对 L 的目标增益</small>
+    <b>+1.718 → +3.168 dB</b></div>
+    <div><small>配对差的 95% 区间</small><b>[+1.005, +1.864]</b></div>
+    <div><small>共 64 张图</small><div class="track"><i style="width:87.5000%"></i><i style="width:0.0000%"></i><i style="width:12.5000%"></i></div>
+    <em>56 改善　0 持平　8 变差</em></div></div>
+    <p class="why">首步 63/64 张图中，依靠实测信息选中的动作已在零次候选池里。两个分支却只在 25 张图上选得一样。</p><code>ZZ → ZO</code></details><details >
+    <summary><span><b>只给候选生成真实初始观测</b><small>64 张 · 零次 R4 机制诊断</small></span>
+    <strong class="maybe">−0.051 dB</strong></summary>
+    <div class="data"><div><small>相对 L 的目标增益</small>
+    <b>+1.718 → +1.667 dB</b></div>
+    <div><small>配对差的 95% 区间</small><b>[−0.285, +0.158]</b></div>
+    <div><small>共 64 张图</small><div class="track"><i style="width:53.1250%"></i><i style="width:7.8125%"></i><i style="width:39.0625%"></i></div>
+    <em>34 改善　5 持平　25 变差</em></div></div>
+    <p class="why">这里的 Z 表示估计残差。候选和打分的交叉对照提示应当优先改善打分输入。</p><code>ZZ → OZ</code></details></section><section id="p3"><h2>把搜索换成网络，哪一步有证据？</h2><p>这里只有 8 张开发图。每步都从 Z 走到的父状态独立出发。单位是 Z 目标的下降量，不能换算为 dB 或连续运行结果。</p><details open>
+    <summary><span><b>在学生的候选池内重新评出最优标签</b><small>1～16 步 · 128 个状态</small></span>
+    <strong class="ok">+15.11</strong></summary>
+    <div class="data"><div><small>平均单步收益</small>
+    <b>+0.25 → +15.37</b></div>
+    <div><small>配对差的 95% 区间</small><b>[+3.54, +31.77]</b></div>
+    <div><small>共 8 张图</small><div class="track"><i style="width:87.5000%"></i><i style="width:0.0000%"></i><i style="width:12.5000%"></i></div>
+    <em>7 改善　0 持平　1 变差</em></div></div>
+    <p class="why">原 Z 在 24 个候选中搜索。新标签来自学生实际可选的 144 个带符号动作及本轮不改。</p><code>copy_Z → CE</code></details><details >
+    <summary><span><b>增加全候选收益监督</b><small>1～16 步 · 128 个状态</small></span>
+    <strong class="maybe">−0.08</strong></summary>
+    <div class="data"><div><small>平均单步收益</small>
+    <b>+15.37 → +15.29</b></div>
+    <div><small>配对差的 95% 区间</small><b>[−3.15, +2.56]</b></div>
+    <div><small>共 8 张图</small><div class="track"><i style="width:75.0000%"></i><i style="width:0.0000%"></i><i style="width:25.0000%"></i></div>
+    <em>6 改善　0 持平　2 变差</em></div></div>
+    <p class="why">排序相关性变高，没有换来可辨别的实际单步增益。</p><code>CE → dense</code></details><details >
+    <summary><span><b>加入困难负样本</b><small>1～16 步 · 128 个状态</small></span>
+    <strong class="maybe">+2.22</strong></summary>
+    <div class="data"><div><small>平均单步收益</small>
+    <b>+15.37 → +17.58</b></div>
+    <div><small>配对差的 95% 区间</small><b>[−2.01, +6.74]</b></div>
+    <div><small>共 8 张图</small><div class="track"><i style="width:75.0000%"></i><i style="width:12.5000%"></i><i style="width:12.5000%"></i></div>
+    <em>6 改善　1 持平　1 变差</em></div></div>
+    <p class="why">点估计提高，区间跨零。后半程仍有 43/64 个动作有害。</p><code>CE → hard</code></details><details >
+    <summary><span><b>诊断时把真实残差给打分</b><small>9～16 步 · 冻结学生</small></span>
+    <strong class="ok">+11.51</strong></summary>
+    <div class="data"><div><small>平均单步收益</small>
+    <b>−0.82 → +10.69</b></div>
+    <div><small>配对差的 95% 区间</small><b>[+3.66, +20.83]</b></div>
+    <div><small>共 8 张图</small><div class="track"><i style="width:87.5000%"></i><i style="width:0.0000%"></i><i style="width:12.5000%"></i></div>
+    <em>7 改善　0 持平　1 变差</em></div></div>
+    <p class="why">保持响应预测不变，后半程有害动作从 43 降至 14。真实残差在部署时有观测成本。</p><code>hard → true_residual_B</code></details><details >
+    <summary><span><b>直接换入冻结的 SplitProxy</b><small>9～16 步 · 同一学生</small></span>
+    <strong class="maybe">−4.18</strong></summary>
+    <div class="data"><div><small>平均单步收益</small>
+    <b>−0.82 → −5.00</b></div>
+    <div><small>配对差的 95% 区间</small><b>[−13.27, +4.35]</b></div>
+    <div><small>共 8 张图</small><div class="track"><i style="width:25.0000%"></i><i style="width:12.5000%"></i><i style="width:62.5000%"></i></div>
+    <em>2 改善　1 持平　5 变差</em></div></div>
+    <p class="why">固定原候选表，只替换初始残差估计。未超过原 GainProxy 的点估计。</p><code>hard → swap_S</code></details><details >
+    <summary><span><b>联合更新学生与 SplitProxy</b><small>9～16 步 · 两组都从头训练</small></span>
+    <strong class="maybe">+2.58</strong></summary>
+    <div class="data"><div><small>平均单步收益</small>
+    <b>−7.07 → −4.49</b></div>
+    <div><small>配对差的 95% 区间</small><b>[−0.61, +8.45]</b></div>
+    <div><small>共 8 张图</small><div class="track"><i style="width:25.0000%"></i><i style="width:50.0000%"></i><i style="width:25.0000%"></i></div>
+    <em>2 改善　4 持平　2 变差</em></div></div>
+    <p class="why">两组后半程各有 43 次有害选择。去掉一张影响最大的图，差值变为 −0.31。训练已经完成，默认部署权重未变。</p><code>frozen_F → joint_J</code></details></section><footer>点开任一行可查看对照、区间和逐图结果。<b class="ok">绿色</b>表示区间下界高于零，<b class="maybe">棕色</b>表示区间包含零。差值按未舍入的数字计算，跨行不可直接累加。<br>
+历史原策略保留全图 1% 门槛，当前重建消融去掉该门槛。主指标按全部真值目标像素合并计算，交付文件逐图不长于 L。每个区间按图配对重采样 10,000 次，未包含重训波动。开发图曾多次使用。旧训练部分源码与原摘要不同，详细记录见复盘正文。</footer></main></body></html>

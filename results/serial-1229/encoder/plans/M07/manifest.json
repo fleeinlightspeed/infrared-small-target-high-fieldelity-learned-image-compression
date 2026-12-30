@@ -1,0 +1,17 @@
+[
+  {
+    "config": {
+      "mode": "dynamic",
+      "rounds": 4,
+      "spatial": true,
+      "steps": 32
+    },
+    "name": "R4",
+    "templates": "assets/templates_5a63dce6af246d6f.pt",
+    "templates_sha256": "5a63dce6af246d6fd41c368ae9442cfa1a8c49874df026ac0dc0d0595f385637",
+    "weights": "assets/weights_40a5f6af9785a680.pt",
+    "weights_sha256": "40a5f6af9785a680cf4761508d5b7151398b6d3a76ebc6492d92bad036563a61",
+    "world_weights": "assets/world_weights_3d51bf8afa233563.pt",
+    "world_weights_sha256": "3d51bf8afa2335632e38c96fec32067bd6001c84d2deebcae583d9f5bd6401ea"
+  }
+]

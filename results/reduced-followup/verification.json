@@ -1,0 +1,90 @@
+{
+  "checked": 2656,
+  "results": {
+    "L": {
+      "files": 664,
+      "none": 664,
+      "calls_before": 0,
+      "calls_after": 0
+    },
+    "S24": {
+      "files": 664,
+      "none": 618,
+      "calls_before": 1328,
+      "calls_after": 1282,
+      "bytes": 46
+    },
+    "R2": {
+      "files": 664,
+      "none": 618,
+      "calls_before": 1974,
+      "calls_after": 1928,
+      "reserve": 46
+    },
+    "R4": {
+      "files": 664,
+      "none": 625,
+      "calls_before": 3154,
+      "calls_after": 3115,
+      "reserve": 39
+    }
+  },
+  "reference_sha256": "108e1e8dcdea1e460a3ee72dd58152006b1a96eb7488971a20f817764d695954",
+  "evaluated_sha256": "1326a3d43261da375204db52548f6b3b7ecdea2dc274baa59d79a69f52ff73e1",
+  "routes": {
+    "Route25": {
+      "L": 501,
+      "S24": 0,
+      "R2": 163,
+      "R4": 0,
+      "min_relative_distance_to_threshold": 0.004389137872861992,
+      "processed_targets": 209,
+      "targets": 945,
+      "processed_target_fraction": 0.22116402116402117,
+      "processed_L_target_sse_fraction": 0.5981615882247835
+    },
+    "Route50": {
+      "L": 317,
+      "S24": 184,
+      "R2": 0,
+      "R4": 163,
+      "min_relative_distance_to_threshold": 0.000984466790555416,
+      "processed_targets": 508,
+      "targets": 945,
+      "processed_target_fraction": 0.5375661375661376,
+      "processed_L_target_sse_fraction": 0.8354699778172325
+    },
+    "Route75": {
+      "L": 176,
+      "S24": 141,
+      "R2": 347,
+      "R4": 0,
+      "min_relative_distance_to_threshold": 0.000984374775713781,
+      "processed_targets": 741,
+      "targets": 945,
+      "processed_target_fraction": 0.7841269841269841,
+      "processed_L_target_sse_fraction": 0.9371252738101722
+    },
+    "RouteAll": {
+      "L": 0,
+      "S24": 317,
+      "R2": 184,
+      "R4": 163,
+      "min_relative_distance_to_threshold": 0.000984466790555416,
+      "processed_targets": 945,
+      "targets": 945,
+      "processed_target_fraction": 1.0,
+      "processed_L_target_sse_fraction": 0.9999999999999996
+    }
+  },
+  "route_packet_matches": 2656,
+  "conditional": {
+    "R4_joint_endpoints_13_select": {
+      "strict": "R4_joint_endpoints_13",
+      "changed_files": 11,
+      "skipped_over_strict": 210
+    }
+  },
+  "row_count": 11952,
+  "source": "fe23a2d2ebd5fccd0ffe0e333eacf6624386f34fb849ef2118cf841308da7ded"
+}
