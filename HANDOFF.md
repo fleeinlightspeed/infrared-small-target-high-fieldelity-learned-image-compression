@@ -1,5 +1,7 @@
 # 工作交接｜红外小目标压缩
 
+> **12 月 30 日交接**　[M07 基线、三项验证与统一动作网络](HANDOFF_M07_UNIFIED_2026-12-30.md)。统一网络已通过 CPU 功能检查，真实数据实验尚未启动。
+
 > **逐状态残差预实验（北京时间 2026-12-29）**　[完整 GainProxy 对照](results/z-full-gain/README.md)已完成。8 张开发图、128 个固定 Z 决策位置。原始 GainProxy + 逐步 Delta 与逐步完整 GainProxy 的后半程平均单步收益分别为 −0.82 和 −1.83，差值区间跨零。16 步残差模块估计耗时分别为 18.99 和 37.04 毫秒。保留原方案，未改默认权重。这个对照没有让学生自主推进，也没有直接测试每 8 步才更新一次的 R4。
 
 > **最新复盘（北京时间 2026-12-29）**　从[训练与推理措施对照](results/strategy-review-1228/README.md)或[一页图](results/strategy-review-1228/effects.png)开始。当前两次实测 R4 在 664 张历史测试图上为 +4.872 dB。DAgger、分块 GRPO 和 Z 学生没有进入这套权重。[SplitProxy 联合训练](results/z-split/README.md)已完成，结论限于 8 张开发图上的固定 Z 状态。保留 GainProxy 和 Delta 作为零次 R4 基线，未更换默认权重。复盘只使用已有结果，未排队新实验。
